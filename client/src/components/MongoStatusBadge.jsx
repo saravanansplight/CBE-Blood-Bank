@@ -36,7 +36,7 @@ export default function MongoStatusBadge() {
     <>
       <button
         onClick={() => setShowModal(true)}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer shadow-xs hover:scale-105 ${
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all duration-200 cursor-pointer shadow-sm hover:scale-105 ${
           isAtlas
             ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
             : isMemory

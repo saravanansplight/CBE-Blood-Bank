@@ -86,7 +86,7 @@ export default function Navbar() {
           <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200">
             <Link
               to={role === 'donor' ? '/donor/profile' : role === 'requester' ? '/requester/profile' : '/admin/dashboard'}
-              className="w-9 h-9 rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white flex items-center justify-center font-bold text-sm hover:scale-105 transition-transform shadow-xs"
+              className="w-9 h-9 rounded-full bg-gradient-to-br from-red-500 to-red-700 text-white flex items-center justify-center font-bold text-sm hover:scale-105 transition-transform shadow-sm"
               title="My Profile"
             >
               {(user?.name || 'U').charAt(0).toUpperCase()}

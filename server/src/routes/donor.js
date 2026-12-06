@@ -114,6 +114,10 @@ router.put('/profile', auth, authorize('donor'), async (req, res) => {
 
     await donor.save();
 
+    // Keep email synced on User record for Mail ID login
+    const User = require('../models/User');
+    await User.updateOne({ _id: req.user._id }, { email: donor.email });
+
     // Keep the donor's name in sync across match records so requester/admin see the new name
     await DonorMatch.updateMany({ donorId: donor._id }, { donorName: donor.fullName });
 

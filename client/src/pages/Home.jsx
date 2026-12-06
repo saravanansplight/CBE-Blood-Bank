@@ -43,7 +43,7 @@ export default function Home() {
 
             {/* User or Auth Links */}
             {user ? (
-              <Link to={dashLink} className="btn btn-primary btn-sm font-bold shadow-xs">
+              <Link to={dashLink} className="btn btn-primary btn-sm font-bold shadow-sm">
                 📊 Dashboard
               </Link>
             ) : (

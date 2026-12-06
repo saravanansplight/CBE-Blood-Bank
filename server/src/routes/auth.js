@@ -104,6 +104,8 @@ router.post('/register/requester', async (req, res) => {
     }
     const existingUser = await User.findOne({ username: username.toLowerCase() });
     if (existingUser) return res.status(409).json({ message: 'Username already taken. Please choose another.' });
+    const existingEmail = await Requester.findOne({ email: email.toLowerCase() });
+    if (existingEmail) return res.status(409).json({ message: 'Email already registered.' });
 
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ username: username.toLowerCase(), email: email.toLowerCase(), passwordHash, role: 'requester' });
@@ -162,11 +164,11 @@ router.post('/login', async (req, res) => {
     }
 
     if (!user) {
-      return res.status(401).json({ message: 'Invalid Mail ID or password.' });
+      return res.status(401).json({ message: 'No account found with that Mail ID or username.' });
     }
     const match = await bcrypt.compare(password, user.passwordHash);
     if (!match) {
-      return res.status(401).json({ message: 'Invalid Mail ID or password.' });
+      return res.status(401).json({ message: 'Invalid password. Please check your password and try again.' });
     }
     if (!user.isActive) {
       return res.status(403).json({ message: 'Your account has been deactivated. Contact the administrator.' });

@@ -135,7 +135,7 @@ export default function BloodRequestsBell() {
                     key={bg}
                     className={`rounded-xl py-3 px-1 text-center border transition-all flex flex-col items-center justify-center gap-1 ${
                       isHot
-                        ? 'bg-white border-red-300 shadow-xs'
+                        ? 'bg-white border-red-300 shadow-sm'
                         : 'bg-white/80 border-slate-200'
                     }`}
                   >
@@ -162,7 +162,7 @@ export default function BloodRequestsBell() {
                   onClick={() => setActiveTab('all')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'all'
-                      ? 'bg-red-600 text-white shadow-xs'
+                      ? 'bg-red-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -172,7 +172,7 @@ export default function BloodRequestsBell() {
                   onClick={() => setActiveTab('active')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'active'
-                      ? 'bg-red-600 text-white shadow-xs'
+                      ? 'bg-red-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
