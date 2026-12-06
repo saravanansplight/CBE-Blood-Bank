@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Search, MapPin, Ruler } from 'lucide-react'
 import api from '../api/client'
 import { useToast } from '../context/ToastContext'
 import { PageHeader, Loader, EmptyState, AvailabilityBadge, BloodChip } from '../components/ui'
@@ -30,7 +31,11 @@ export default function FindBlood() {
 
   return (
     <div>
-      <PageHeader title="🔍 Find Blood Donors" subtitle="Search available donors by blood group & Coimbatore location. Private addresses are never shown." />
+      <PageHeader
+        icon={<Search className="w-6 h-6 text-red-600" />}
+        title="Find Blood Donors"
+        subtitle="Search available donors by blood group & Coimbatore location. Private addresses are never shown."
+      />
       <form onSubmit={search} className="card p-5 mb-6 grid sm:grid-cols-4 gap-3">
         <div>
           <label className="field-label">Blood Group</label>
@@ -48,11 +53,15 @@ export default function FindBlood() {
             <option value="">Any</option><option value="Available">Available only</option>
           </select>
         </div>
-        <div className="flex items-end"><button type="submit" className="btn btn-primary w-full">🔍 Search</button></div>
+        <div className="flex items-end">
+          <button type="submit" className="btn btn-primary w-full">
+            <Search className="w-4 h-4" /> Search
+          </button>
+        </div>
       </form>
 
       {loading ? <Loader /> : results === null ? null : !results.donors.length ? (
-        <EmptyState msg={results.message || 'No matching donors found.'} icon="🔍" />
+        <EmptyState msg={results.message || 'No matching donors found.'} icon={<Search className="w-7 h-7" />} />
       ) : (
         <>
           <div className="mb-3 text-sm text-slate-500">Found <b className="text-slate-700">{results.donors.length}</b> donor(s)</div>
@@ -67,7 +76,10 @@ export default function FindBlood() {
                   <BloodChip group={d.bloodGroup} size="sm" />
                   <AvailabilityBadge a={d.availabilityStatus} />
                 </div>
-                <div className="text-sm text-slate-500 mt-3">📍 {d.locationName}{d.distance ? ` • 📏 ${d.distance}` : ''}</div>
+                <div className="text-sm text-slate-500 mt-3 flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {d.locationName}</span>
+                  {d.distance && <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400" /> {d.distance}</span>}
+                </div>
               </div>
             ))}
           </div>

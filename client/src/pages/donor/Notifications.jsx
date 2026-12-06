@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Bell, Check, Clock } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
-import { PageHeader, Loader, EmptyState } from '../../components/ui'
+import { PageHeader, Loader, EmptyState, UrgencyDot } from '../../components/ui'
 
 export default function DonorNotifications() {
   const { showToast } = useToast()
@@ -37,8 +38,16 @@ export default function DonorNotifications() {
 
   return (
     <div className="max-w-3xl mx-auto animate-fade-in">
-      <PageHeader title="🔔 Notifications" subtitle="Personal matching notifications sent only to your blood group.">
-        {unread ? <button onClick={markAll} className="btn btn-outline btn-sm">✓ Mark all read</button> : null}
+      <PageHeader
+        icon={<Bell className="w-6 h-6 text-red-600" />}
+        title="Notifications"
+        subtitle="Personal matching notifications sent only to your blood group."
+      >
+        {unread ? (
+          <button onClick={markAll} className="btn btn-outline btn-sm">
+            <Check className="w-4 h-4" /> Mark all read
+          </button>
+        ) : null}
       </PageHeader>
       <div className="space-y-3">
         {notifList.length ? notifList.map((n) => {
@@ -46,19 +55,23 @@ export default function DonorNotifications() {
           return (
             <div key={n._id} className={`card p-4 border-l-4 ${cls} ${n.isRead ? 'opacity-70' : ''} cursor-pointer`} onClick={() => open(n)}>
               <div className="flex items-start gap-3">
-                <div className="text-2xl">{n.urgency === 'Critical' ? '🔴' : '🔔'}</div>
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${n.urgency === 'Critical' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'}`}>
+                  {n.urgency === 'Critical' ? <UrgencyDot u="Critical" className="w-3.5 h-3.5" /> : <Bell className="w-5 h-5" />}
+                </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-800">{n.title}</span>
                     {!n.isRead && <span className="badge badge-critical">New</span>}
                   </div>
                   <p className="text-sm text-slate-600 mt-1">{n.message}</p>
-                  <div className="text-xs text-slate-400 mt-1">🕒 {n.createdAgo}</div>
+                  <div className="text-xs text-slate-400 mt-1 inline-flex items-center gap-1">
+                    <Clock className="w-3 h-3" /> {n.createdAgo}
+                  </div>
                 </div>
               </div>
             </div>
           )
-        }) : <EmptyState msg="No notifications yet." icon="🔔" />}
+        }) : <EmptyState msg="No notifications yet." icon={<Bell className="w-7 h-7" />} />}
       </div>
     </div>
   )

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Users, MapPin, Check } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { PageHeader, Loader, BloodChip, AvailabilityBadge } from '../../components/ui'
@@ -19,20 +20,24 @@ export default function AdminDonors() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="👥 Donor Management" subtitle="Donor names reflect the latest profile updates." />
+      <PageHeader
+        icon={<Users className="w-6 h-6 text-red-600" />}
+        title="Donor Management"
+        subtitle="Donor names reflect the latest profile updates."
+      />
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="tbl">
-            <thead><tr><th>Name</th><th>Username</th><th>Blood</th><th>Location</th><th>Availability</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Name</th><th>Mail ID / Handle</th><th>Blood</th><th>Location</th><th>Availability</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>
               {data.donors.map((d) => (
                 <tr key={d._id}>
                   <td className="font-semibold text-slate-800">{d.fullName}</td>
-                  <td className="text-slate-500">@{d.username}</td>
+                  <td className="text-slate-500 text-xs">{d.email || `@${d.username}`}</td>
                   <td><BloodChip group={d.bloodGroup} size="sm" /></td>
-                  <td>📍 {d.locationName}</td>
+                  <td><span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {d.locationName}</span></td>
                   <td><AvailabilityBadge a={d.availabilityStatus} /></td>
-                  <td>{d.isVerified ? <span className="badge badge-accepted">✓ Verified</span> : <span className="badge badge-pending">Pending</span>}</td>
+                  <td>{d.isVerified ? <span className="badge badge-accepted"><Check className="w-3 h-3" /> Verified</span> : <span className="badge badge-pending">Pending</span>}</td>
                   <td>{d.isActive ? <span className="badge badge-active">Active</span> : <span className="badge badge-cancelled">Inactive</span>}</td>
                   <td>
                     <button onClick={() => verify(d._id)} className="btn btn-ghost btn-sm">{d.isVerified ? 'Unverify' : 'Verify'}</button>

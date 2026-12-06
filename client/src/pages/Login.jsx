@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { KeyRound, ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { useAuth, portalHome } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -50,18 +51,18 @@ export default function Login() {
             <Logo />
           </div>
           <div className="card p-8 animate-fade-in">
-            <h2 className="text-2xl font-extrabold text-slate-800 mb-1">Welcome Back 👋</h2>
-            <p className="text-slate-500 text-sm mb-6">Login to access your portal.</p>
+            <h2 className="text-2xl font-extrabold text-slate-800 mb-1">Welcome Back</h2>
+            <p className="text-slate-500 text-sm mb-6">Login with your Mail ID to access your portal.</p>
             <form onSubmit={submit} className="space-y-4">
               <div>
                 <label className="field-label">Mail ID</label>
-                <input 
-                  type="text" 
-                  className="input" 
-                  placeholder="Enter your Mail ID (e.g. arun.o@example.com)" 
+                <input
+                  type="text"
+                  className="input"
+                  placeholder="Enter your Mail ID (e.g. arun.o@example.com)"
                   value={form.username}
-                  onChange={(e) => setForm({ ...form, username: e.target.value })} 
-                  required 
+                  onChange={(e) => setForm({ ...form, username: e.target.value })}
+                  required
                 />
               </div>
               <div>
@@ -76,25 +77,29 @@ export default function Login() {
             </form>
             <div className="divider" />
             <div className="grid grid-cols-2 gap-3 text-sm">
-              <Link to="/donor-register" className="btn btn-outline btn-sm flex items-center justify-center gap-1.5">
+              <Link to="/donor-register" className="btn btn-outline btn-sm">
                 <HeartIcon className="w-4 h-4 text-red-600" />
                 <span>New Donor</span>
               </Link>
-              <Link to="/requester-register" className="btn btn-outline btn-sm flex items-center justify-center gap-1.5">
+              <Link to="/requester-register" className="btn btn-outline btn-sm">
                 <BloodDropIcon className="w-4 h-4 text-red-600" />
                 <span>New Requester</span>
               </Link>
             </div>
-            <Link to="/" className="block text-center text-sm text-slate-500 hover:text-red-600 mt-4">← Back to home</Link>
+            <Link to="/" className="flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-red-600 mt-4">
+              <ArrowLeft className="w-4 h-4" /> Back to home
+            </Link>
           </div>
 
           <details className="mt-4 card p-4 text-sm">
-            <summary className="cursor-pointer font-semibold text-slate-600">🔑 Demo login credentials</summary>
+            <summary className="cursor-pointer font-semibold text-slate-600 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-amber-500" /> Demo login credentials
+            </summary>
             <div className="mt-3 grid gap-2 text-xs">
               <div className="bg-slate-50 rounded px-3 py-2"><b>Admin:</b> admin / admin123</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Requester Mail ID:</b> priya1@example.com (or priya1) / priya1</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (O+) Mail ID:</b> arun.o@example.com (or arun.o) / donor123</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (A+) Mail ID:</b> arun.a@example.com (or arun.a) / donor123</div>
+              <div className="bg-slate-50 rounded px-3 py-2"><b>Requester Mail ID:</b> priya1@example.com / priya1</div>
+              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (O+) Mail ID:</b> arun.o@example.com / donor123</div>
+              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (A+) Mail ID:</b> arun.a@example.com / donor123</div>
             </div>
           </details>
         </div>

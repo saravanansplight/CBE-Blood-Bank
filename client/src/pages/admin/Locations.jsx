@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { MapPin } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { PageHeader, Loader } from '../../components/ui'
@@ -18,14 +19,20 @@ export default function AdminLocations() {
 
   return (
     <div className="max-w-6xl mx-auto animate-fade-in">
-      <PageHeader title="📍 Location Management" subtitle="The 15 supported Coimbatore locations stored in the database." />
+      <PageHeader
+        icon={<MapPin className="w-6 h-6 text-red-600" />}
+        title="Location Management"
+        subtitle="The 15 supported Coimbatore locations stored in the database."
+      />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {locations.map((l) => (
           <div key={l._id} className="card p-5">
             <div className="flex items-start justify-between">
               <div>
-                <div className="font-bold text-slate-800">📍 {l.locationName}</div>
-                <div className="text-xs text-slate-400">{l.district} • {l.latitude}, {l.longitude}</div>
+                <div className="font-bold text-slate-800 flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-red-500" /> {l.locationName}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">{l.district} • {l.latitude}, {l.longitude}</div>
               </div>
               {l.isActive ? <span className="badge badge-active">Active</span> : <span className="badge badge-cancelled">Inactive</span>}
             </div>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Info } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
-import { PageHeader } from '../../components/ui'
+import { BloodDropIcon, UrgencyDot } from '../../components/ui'
 import LocationSelect from '../../components/LocationSelect'
 import { BLOOD_GROUPS } from '../../utils/helpers'
 
@@ -32,7 +33,9 @@ export default function CreateRequest() {
   return (
     <div className="max-w-3xl mx-auto animate-fade-in">
       <div className="text-center mb-6">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-3xl mb-2">🩸</div>
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-red-600 mb-2">
+          <BloodDropIcon className="w-8 h-8 text-red-600" />
+        </div>
         <h1 className="text-2xl font-extrabold text-slate-800">Create Blood Request</h1>
         <p className="text-slate-500 text-sm">Matching blood-group donors across Coimbatore will be notified instantly.</p>
       </div>
@@ -58,19 +61,26 @@ export default function CreateRequest() {
         <div>
           <label className="field-label">Urgency *</label>
           <div className="grid grid-cols-3 gap-2">
-            {[['Normal', '🟢', 'green'], ['Urgent', '🟠', 'amber'], ['Critical', '🔴', 'red']].map(([val, icon]) => (
+            {['Normal', 'Urgent', 'Critical'].map((val) => (
               <label key={val} className="cursor-pointer">
                 <input type="radio" name="urgency" className="hidden" checked={form.urgency === val} onChange={() => set('urgency', val)} />
-                <div className={`border-2 rounded-xl p-3 text-center text-sm font-semibold ${form.urgency === val ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-200 text-slate-600'}`}>{icon} {val}</div>
+                <div className={`border-2 rounded-xl p-3 text-center text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${form.urgency === val ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                  <UrgencyDot u={val} />
+                  <span>{val}</span>
+                </div>
               </label>
             ))}
           </div>
         </div>
         <div><label className="field-label">Additional Message</label><textarea className="textarea" rows="3" placeholder="Any details for donors (e.g. patient condition, contact preference)..." value={form.message} onChange={(e) => set('message', e.target.value)} /></div>
-        <button type="submit" disabled={busy} className="btn btn-primary w-full py-3 text-base">{busy ? 'Creating & notifying donors...' : '🩸 Submit Blood Request'}</button>
+        <button type="submit" disabled={busy} className="btn btn-primary w-full py-3 text-base">
+          <BloodDropIcon className="w-5 h-5 text-white" />
+          <span>{busy ? 'Creating & notifying donors...' : 'Submit Blood Request'}</span>
+        </button>
       </form>
-      <div className="mt-4 rounded-xl bg-blue-50 p-4 text-xs text-blue-700">
-        ℹ️ On submit, the system finds exact blood-group donors, validates their Coimbatore location &amp; availability, ranks them by distance and sends personal matching notifications.
+      <div className="mt-4 rounded-xl bg-blue-50 p-4 text-xs text-blue-700 flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+        <span>On submit, the system finds exact blood-group donors, validates their Coimbatore location &amp; availability, ranks them by distance and sends personal matching notifications.</span>
       </div>
     </div>
   )

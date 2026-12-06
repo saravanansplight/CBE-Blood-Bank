@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { ClipboardList, Megaphone, HeartHandshake, Plus, MapPin, Zap, User, Lightbulb } from 'lucide-react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { StatCard, Loader, BloodChip, UrgencyBadge, StatusBadge } from '../../components/ui'
@@ -24,18 +25,20 @@ export default function RequesterDashboard() {
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-3xl font-extrabold">{data.requester.fullName.charAt(0).toUpperCase()}</div>
             <div>
-              <h1 className="text-2xl md:text-3xl font-extrabold">Welcome, {data.requester.fullName} 👋</h1>
+              <h1 className="text-2xl md:text-3xl font-extrabold">Welcome, {data.requester.fullName}</h1>
               <p className="text-red-100 text-sm">Raise and track emergency blood requests</p>
             </div>
           </div>
-          <Link to="/requester/create-request" className="btn bg-white text-red-600 hover:bg-red-50">➕ Create Blood Request</Link>
+          <Link to="/requester/create-request" className="btn bg-white text-red-600 hover:bg-red-50">
+            <Plus className="w-4 h-4" /> Create Blood Request
+          </Link>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-        <StatCard label="Total Requests" value={s.totalRequests} icon="📋" accent="blue" to="/requester/my-requests" />
-        <StatCard label="Donors Notified" value={s.donorsNotified} icon="📢" accent="amber" to="/requester/my-requests?filter=notified" />
-        <StatCard label="Donors Responded" value={s.donorsResponded} icon="🤝" accent="green" to="/requester/my-requests?filter=responded" />
+        <StatCard label="Total Requests" value={s.totalRequests} icon={<ClipboardList className="w-7 h-7" />} accent="blue" to="/requester/my-requests" />
+        <StatCard label="Donors Notified" value={s.donorsNotified} icon={<Megaphone className="w-7 h-7" />} accent="amber" to="/requester/my-requests?filter=notified" />
+        <StatCard label="Donors Responded" value={s.donorsResponded} icon={<HeartHandshake className="w-7 h-7" />} accent="green" to="/requester/my-requests?filter=responded" />
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
@@ -51,7 +54,10 @@ export default function RequesterDashboard() {
                   <BloodChip group={r.bloodGroup} size="sm" />
                   <div>
                     <div className="font-semibold text-slate-800 text-sm">{r.requestId}</div>
-                    <div className="text-xs text-slate-500">📍 {r.locationName} • {r.unitsRequired}u • {r.createdAgo}</div>
+                    <div className="text-xs text-slate-500 flex items-center gap-2">
+                      <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> {r.locationName}</span>
+                      <span>• {r.unitsRequired}u • {r.createdAgo}</span>
+                    </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2"><UrgencyBadge u={r.urgency} /><StatusBadge s={r.status} /></div>
@@ -60,14 +66,17 @@ export default function RequesterDashboard() {
           </div>
         </div>
         <div className="card p-6">
-          <h3 className="font-bold text-slate-800 mb-4">⚡ Quick Actions</h3>
+          <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+            <Zap className="w-4 h-4 text-amber-500" /> Quick Actions
+          </h3>
           <div className="space-y-2">
-            <Link to="/requester/create-request" className="btn btn-primary w-full">➕ Create Request</Link>
-            <Link to="/requester/my-requests" className="btn btn-outline w-full">📋 My Requests</Link>
-            <Link to="/requester/profile" className="btn btn-outline w-full">👤 My Profile</Link>
+            <Link to="/requester/create-request" className="btn btn-primary w-full"><Plus className="w-4 h-4" /> Create Request</Link>
+            <Link to="/requester/my-requests" className="btn btn-outline w-full"><ClipboardList className="w-4 h-4" /> My Requests</Link>
+            <Link to="/requester/profile" className="btn btn-outline w-full"><User className="w-4 h-4" /> My Profile</Link>
           </div>
-          <div className="mt-5 rounded-xl bg-blue-50 p-4 text-xs text-blue-700">
-            💡 <b>How it works:</b> When you create a request, matching blood-group donors across Coimbatore are instantly notified and ranked by distance. Track their responses here.
+          <div className="mt-5 rounded-xl bg-blue-50 p-4 text-xs text-blue-700 flex items-start gap-2">
+            <Lightbulb className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+            <span><b>How it works:</b> When you create a request, matching blood-group donors across Coimbatore are instantly notified and ranked by distance. Track their responses here.</span>
           </div>
         </div>
       </div>

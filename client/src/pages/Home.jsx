@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  BarChart3, Menu, X, BookOpen, MapPin, Zap, Bell,
+  Siren, Target, HeartHandshake, ClipboardList, AlertTriangle
+} from 'lucide-react'
 import Logo from '../components/Logo'
 import MongoStatusBadge from '../components/MongoStatusBadge'
 import BloodRequestsBell from '../components/BloodRequestsBell'
@@ -38,13 +42,12 @@ export default function Home() {
           <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <MongoStatusBadge />
 
-            {/* Total Requests Live Bell Button */}
             <BloodRequestsBell />
 
-            {/* User or Auth Links */}
             {user ? (
               <Link to={dashLink} className="btn btn-primary btn-sm font-bold shadow-sm">
-                📊 Dashboard
+                <BarChart3 className="w-4 h-4" />
+                <span>Dashboard</span>
               </Link>
             ) : (
               !isMobile && (
@@ -59,13 +62,12 @@ export default function Home() {
               )
             )}
 
-            {/* Mobile Menu Hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden btn btn-ghost btn-sm text-lg p-1.5 ml-0.5 text-slate-700"
+              className="lg:hidden btn btn-ghost btn-sm p-2 ml-0.5 text-slate-700"
               aria-label="Toggle navigation menu"
             >
-              {mobileMenuOpen ? '✕' : '☰'}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
@@ -77,9 +79,9 @@ export default function Home() {
               <a
                 href="#how"
                 onClick={() => setMobileMenuOpen(false)}
-                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50"
+                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50 flex items-center gap-2"
               >
-                📖 How It Works
+                <BookOpen className="w-4 h-4 text-slate-500" /> How It Works
               </a>
               <a
                 href="#groups"
@@ -91,16 +93,16 @@ export default function Home() {
               <a
                 href="#coverage"
                 onClick={() => setMobileMenuOpen(false)}
-                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50"
+                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50 flex items-center gap-2"
               >
-                📍 15 CBE Locations
+                <MapPin className="w-4 h-4 text-slate-500" /> 15 CBE Locations
               </a>
               <a
                 href="#features"
                 onClick={() => setMobileMenuOpen(false)}
-                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50"
+                className="nav-link text-slate-700 py-2 px-3 rounded-lg hover:bg-slate-50 flex items-center gap-2"
               >
-                ⚡ Features
+                <Zap className="w-4 h-4 text-amber-500" /> Features
               </a>
               <hr className="my-1 border-slate-100" />
               {!user ? (
@@ -108,14 +110,14 @@ export default function Home() {
                   <Link
                     to="/donor-register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-primary w-full text-center flex items-center justify-center gap-2"
+                    className="btn btn-primary w-full text-center"
                   >
                     <HeartIcon className="w-4 h-4 text-white" /> Become a Donor
                   </Link>
                   <Link
                     to="/requester-register"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="btn btn-success w-full text-center flex items-center justify-center gap-2"
+                    className="btn btn-success w-full text-center"
                   >
                     <BloodDropIcon className="w-4 h-4 text-white" /> Request Blood
                   </Link>
@@ -133,7 +135,7 @@ export default function Home() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="btn btn-primary w-full text-center mt-1"
                 >
-                  📊 Go to Dashboard
+                  <BarChart3 className="w-4 h-4" /> Go to Dashboard
                 </Link>
               )}
             </div>
@@ -152,11 +154,11 @@ export default function Home() {
               <h1 className="text-4xl md:text-6xl font-extrabold leading-tight mb-4">Find Blood.<br />Connect Donors.<br /><span className="text-rose-200">Respond Faster.</span></h1>
               <p className="text-lg text-red-100 mb-8 max-w-lg">A Coimbatore-focused emergency blood donor coordination platform linking donors, requesters and administrators across 15 major city locations.</p>
               <div className="flex flex-wrap items-center gap-3">
-                <Link to="/requester-register" className="btn btn-success text-base px-6 py-3.5 shadow-lg flex items-center gap-2.5">
+                <Link to="/requester-register" className="btn btn-success text-base px-6 py-3.5 shadow-lg">
                   <BloodDropIcon className="w-5 h-5 text-white shrink-0" />
                   <span>Request Blood</span>
                 </Link>
-                <Link to="/donor-register" className="btn bg-white text-red-600 hover:bg-red-50 text-base px-6 py-3.5 shadow-lg flex items-center gap-2.5">
+                <Link to="/donor-register" className="btn bg-white text-red-600 hover:bg-red-50 text-base px-6 py-3.5 shadow-lg">
                   <HeartIcon className="w-5 h-5 text-red-600 shrink-0" />
                   <span>Become a Donor</span>
                 </Link>
@@ -174,8 +176,12 @@ export default function Home() {
                     <svg viewBox="0 0 24 24" className="w-28 h-28 fill-white"><path d="M12 2s6 7.5 6 12a6 6 0 0 1-12 0c0-4.5 6-12 6-12z" /></svg>
                   </div>
                 </div>
-                <div className="absolute -top-2 -right-4 bg-white text-red-600 rounded-xl px-3 py-2 shadow-lg font-bold text-sm">⚡ Instant Match</div>
-                <div className="absolute bottom-0 -left-6 bg-white text-green-600 rounded-xl px-3 py-2 shadow-lg font-bold text-sm">🔔 Smart Alerts</div>
+                <div className="absolute -top-2 -right-4 bg-white text-red-600 rounded-xl px-3 py-2 shadow-lg font-bold text-sm flex items-center gap-1.5">
+                  <Zap className="w-4 h-4" /> Instant Match
+                </div>
+                <div className="absolute bottom-0 -left-6 bg-white text-green-600 rounded-xl px-3 py-2 shadow-lg font-bold text-sm flex items-center gap-1.5">
+                  <Bell className="w-4 h-4" /> Smart Alerts
+                </div>
               </div>
             </div>
           </div>
@@ -191,12 +197,14 @@ export default function Home() {
         </div>
         <div className="grid md:grid-cols-3 gap-6">
           {[
-            { icon: '🆘', tag: 'STEP 1 — REQUESTER', color: 'text-red-600', bg: 'bg-red-50', title: 'Raise a Blood Request', desc: 'A requester logs the required blood group, units, hospital and Coimbatore location with an urgency level.' },
-            { icon: '🎯', tag: 'STEP 2 — SYSTEM', color: 'text-green-600', bg: 'bg-green-50', title: 'Match & Notify Donors', desc: 'The system finds exact blood-group donors, ranks them by distance and sends personal matching notifications.' },
-            { icon: '🤝', tag: 'STEP 3 — DONOR', color: 'text-blue-600', bg: 'bg-blue-50', title: 'Donor Responds', desc: 'Matching donors view the request and Accept or Reject. The requester tracks every response in real time.' },
-          ].map((s) => (
+            { Icon: Siren, tag: 'STEP 1 — REQUESTER', color: 'text-red-600', bg: 'bg-red-50 text-red-600', title: 'Raise a Blood Request', desc: 'A requester logs the required blood group, units, hospital and Coimbatore location with an urgency level.' },
+            { Icon: Target, tag: 'STEP 2 — SYSTEM', color: 'text-green-600', bg: 'bg-green-50 text-green-600', title: 'Match & Notify Donors', desc: 'The system finds exact blood-group donors, ranks them by distance and sends personal matching notifications.' },
+            { Icon: HeartHandshake, tag: 'STEP 3 — DONOR', color: 'text-blue-600', bg: 'bg-blue-50 text-blue-600', title: 'Donor Responds', desc: 'Matching donors view the request and Accept or Reject. The requester tracks every response in real time.' },
+          ].map(({ Icon, ...s }) => (
             <div key={s.tag} className="card card-hover p-7 text-center">
-              <div className={`w-14 h-14 mx-auto rounded-2xl ${s.bg} flex items-center justify-center text-3xl mb-4`}>{s.icon}</div>
+              <div className={`w-14 h-14 mx-auto rounded-2xl ${s.bg} flex items-center justify-center mb-4`}>
+                <Icon className="w-7 h-7" />
+              </div>
               <div className={`${s.color} font-bold text-sm mb-1`}>{s.tag}</div>
               <h3 className="text-xl font-bold mb-2">{s.title}</h3>
               <p className="text-slate-500 text-sm">{s.desc}</p>
@@ -233,7 +241,9 @@ export default function Home() {
         </div>
         <div className="grid md:grid-cols-2 gap-6">
           <div className="card p-7 border-t-4 border-t-blue-500">
-            <div className="text-3xl mb-3">📋</div>
+            <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+              <ClipboardList className="w-6 h-6" />
+            </div>
             <h3 className="text-xl font-bold mb-1">Common Active Requests</h3>
             <p className="text-slate-500 text-sm mb-4">Every logged-in donor sees the full list of currently active blood requests and a live blood-group demand summary — even if the blood group doesn't match theirs.</p>
             <div className="bg-slate-50 rounded-xl p-4 text-sm font-mono text-slate-600 space-y-1">
@@ -243,11 +253,15 @@ export default function Home() {
             </div>
           </div>
           <div className="card p-7 border-t-4 border-t-green-500">
-            <div className="text-3xl mb-3">🔔</div>
+            <div className="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center mb-3">
+              <Bell className="w-6 h-6" />
+            </div>
             <h3 className="text-xl font-bold mb-1">Personal Matching Notifications</h3>
             <p className="text-slate-500 text-sm mb-4">When a request matches a donor's blood group, that donor alone receives a private notification and can Accept or Reject — non-matching donors cannot respond.</p>
             <div className="bg-green-50 rounded-xl p-4 text-sm">
-              <div className="font-bold text-green-700">🔔 New Matching Blood Request</div>
+              <div className="font-bold text-green-700 flex items-center gap-1.5">
+                <Bell className="w-4 h-4" /> New Matching Blood Request
+              </div>
               <div className="text-slate-600 mt-1">O+ required • Peelamedu • 2 units • Critical</div>
               <div className="flex gap-2 mt-2"><span className="badge badge-match">Matching</span></div>
             </div>
@@ -259,13 +273,18 @@ export default function Home() {
       <section id="coverage" className="bg-slate-900 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <span className="badge bg-white/15 text-white">📍 15 LOCATIONS</span>
+            <span className="badge bg-white/15 text-white inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5" /> 15 LOCATIONS
+            </span>
             <h2 className="text-3xl md:text-4xl font-extrabold mt-3">Coimbatore Coverage</h2>
             <p className="text-slate-400 mt-2">Our operational area spans these 15 major Coimbatore locations.</p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {LOCATIONS.map((l) => (
-              <div key={l} className="bg-white/5 hover:bg-white/10 rounded-lg px-4 py-3 text-sm text-center transition">📍 {l}</div>
+              <div key={l} className="bg-white/5 hover:bg-white/10 rounded-lg px-4 py-3 text-sm text-center transition flex items-center justify-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-red-400 shrink-0" />
+                <span>{l}</span>
+              </div>
             ))}
           </div>
         </div>
@@ -277,11 +296,11 @@ export default function Home() {
           <h2 className="text-3xl md:text-4xl font-extrabold mb-3">Ready to save a life?</h2>
           <p className="text-red-100 mb-7 max-w-xl mx-auto">Join the Coimbatore blood donor network today, or raise an emergency blood request in seconds.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <Link to="/donor-register" className="btn bg-white text-red-600 hover:bg-red-50 px-6 py-3.5 shadow-lg flex items-center gap-2.5">
+            <Link to="/donor-register" className="btn bg-white text-red-600 hover:bg-red-50 px-6 py-3.5 shadow-lg">
               <HeartIcon className="w-5 h-5 text-red-600 shrink-0" />
               <span>Register as Donor</span>
             </Link>
-            <Link to="/requester-register" className="btn btn-success px-6 py-3.5 shadow-lg flex items-center gap-2.5">
+            <Link to="/requester-register" className="btn btn-success px-6 py-3.5 shadow-lg">
               <BloodDropIcon className="w-5 h-5 text-white shrink-0" />
               <span>Request Blood</span>
             </Link>
@@ -291,8 +310,11 @@ export default function Home() {
 
       {/* DISCLAIMER */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-8">
-        <div className="rounded-xl bg-amber-50 border border-amber-200 p-5 text-sm text-amber-800">
-          <strong>⚠️ Medical Disclaimer:</strong> CBE BloodConnect is an academic blood donor coordination platform. Donor availability shown on this application does not guarantee blood availability. Final donor eligibility, blood compatibility and donation approval must be determined by qualified medical and blood-bank professionals.
+        <div className="rounded-xl bg-amber-50 border border-amber-200 p-5 text-sm text-amber-800 flex items-start gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <strong>Medical Disclaimer:</strong> CBE BloodConnect is an academic blood donor coordination platform. Donor availability shown on this application does not guarantee blood availability. Final donor eligibility, blood compatibility and donation approval must be determined by qualified medical and blood-bank professionals.
+          </div>
         </div>
       </section>
 

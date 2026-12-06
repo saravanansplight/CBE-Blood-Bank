@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { Bell, X, RefreshCw, MapPin, Clock, ClipboardList } from 'lucide-react'
 import { BloodChip, UrgencyBadge, StatusBadge, BloodDropIcon } from './ui'
 
 export default function BloodRequestsBell() {
   const [open, setOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('all') // 'all' | 'active'
+  const [activeTab, setActiveTab] = useState('all')
   const [data, setData] = useState({
     totalActive: 0,
     totalRequests: 0,
@@ -26,15 +27,18 @@ export default function BloodRequestsBell() {
         fetch('/api/blood-requests/all', { headers }).then((r) => (r.ok ? r.json() : null)),
       ])
 
-      const requestsList = allRes?.requests || []
-      const totalReq = allRes?.total || sumRes?.totalRequests || requestsList.length
+      const list = allRes?.requests || []
+      const allByGroup = {}
+      list.forEach((r) => {
+        allByGroup[r.bloodGroup] = (allByGroup[r.bloodGroup] || 0) + 1
+      })
 
       setData({
         totalActive: sumRes?.totalActive || 0,
-        totalRequests: totalReq,
+        totalRequests: allRes?.total || list.length || 0,
         byBloodGroup: sumRes?.byBloodGroup || {},
-        allByGroup: sumRes?.allByGroup || sumRes?.byBloodGroup || {},
-        requests: requestsList,
+        allByGroup,
+        requests: list,
       })
     } catch (_) {
     } finally {
@@ -44,46 +48,25 @@ export default function BloodRequestsBell() {
 
   useEffect(() => {
     loadData()
-    const timer = setInterval(loadData, 15000)
+    const timer = setInterval(loadData, 20000)
     return () => clearInterval(timer)
   }, [])
 
-  // Close on Escape key & lock body scroll when open
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    if (open) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleKeyDown)
-    } else {
-      document.body.style.overflow = ''
-    }
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [open])
-
   const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-  const displayRequests =
-    activeTab === 'active'
-      ? data.requests.filter((r) => !['FULFILLED', 'CANCELLED', 'EXPIRED'].includes(r.status))
-      : data.requests
+  const displayRequests = activeTab === 'active'
+    ? data.requests.filter((r) => ['CREATED', 'MATCHING', 'DONORS_NOTIFIED', 'DONOR_RESPONDED'].includes(r.status))
+    : data.requests
 
   const badgeCount = data.totalRequests > 0 ? data.totalRequests : data.totalActive
 
   const modalContent = open ? (
     <div
-      className="fixed inset-0 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 animate-fade-in"
-      style={{ zIndex: 999999 }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-900/75 backdrop-blur-sm animate-fade-in"
+      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
     >
-      {/* Click outside backdrop to close */}
       <div className="absolute inset-0" onClick={() => setOpen(false)} />
 
-      {/* Main Dialog Box */}
       <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col border border-slate-200 text-slate-800 relative z-10 overflow-hidden animate-scale-up">
-        {/* Modal Header */}
         <div className="p-4 sm:p-5 px-5 sm:px-6 border-b border-slate-100 flex items-center justify-between bg-gradient-to-r from-red-50 via-rose-50/40 to-white shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-red-600 text-white flex items-center justify-center font-black shadow-sm shrink-0">
@@ -91,7 +74,7 @@ export default function BloodRequestsBell() {
             </div>
             <div>
               <h3 className="font-extrabold text-base sm:text-lg text-slate-900 flex flex-wrap items-center gap-2">
-                <span>Coimbatore Blood Requests & Demands</span>
+                <span>Coimbatore Blood Requests &amp; Demands</span>
                 <span className="badge badge-critical text-xs">
                   {data.totalRequests} Total ({data.totalActive} Active)
                 </span>
@@ -103,16 +86,14 @@ export default function BloodRequestsBell() {
           </div>
           <button
             onClick={() => setOpen(false)}
-            className="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center text-lg font-black transition-colors cursor-pointer shrink-0"
+            className="w-9 h-9 rounded-xl bg-slate-100 text-slate-500 hover:text-slate-900 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Close"
           >
-            ✕
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Modal Scrollable Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
-          {/* Demands by Blood Group */}
           <div className="bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-200">
             <div className="flex items-center justify-between mb-3.5">
               <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -133,20 +114,20 @@ export default function BloodRequestsBell() {
                 return (
                   <div
                     key={bg}
-                    className={`rounded-xl py-3 px-1 text-center border transition-all flex flex-col items-center justify-center gap-1 ${
+                    className={`rounded-2xl p-2.5 text-center border transition-all ${
                       isHot
                         ? 'bg-white border-red-300 shadow-sm'
-                        : 'bg-white/80 border-slate-200'
+                        : 'bg-slate-100/70 border-slate-200/80 opacity-60'
                     }`}
                   >
-                    <div className="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-gradient-to-br from-red-500 to-red-700 text-white font-black text-xs shadow-2xs">
-                      {bg}
+                    <div className="flex justify-center mb-1.5">
+                      <BloodChip group={bg} size="sm" />
                     </div>
-                    <div className={`font-black text-base leading-tight mt-0.5 ${activeCount > 0 ? 'text-red-600' : 'text-slate-800'}`}>
+                    <div className={`text-lg font-black leading-none ${isHot ? 'text-red-600' : 'text-slate-400'}`}>
                       {totalGroupCount}
                     </div>
-                    <div className="text-[9.5px] text-slate-500 font-semibold">
-                      {activeCount > 0 ? `${activeCount} Act` : 'Req'}
+                    <div className="text-[9px] font-bold text-slate-400 uppercase mt-1">
+                      {activeCount > 0 ? `${activeCount} Active` : 'Total'}
                     </div>
                   </div>
                 )
@@ -154,10 +135,9 @@ export default function BloodRequestsBell() {
             </div>
           </div>
 
-          {/* Filter Tabs & Requests List */}
           <div>
-            <div className="flex items-center justify-between mb-3.5 border-b border-slate-100 pb-2.5">
-              <div className="flex gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div className="flex items-center gap-2">
                 <button
                   onClick={() => setActiveTab('all')}
                   className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -166,7 +146,7 @@ export default function BloodRequestsBell() {
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
-                  All Requests ({data.requests.length})
+                  All Requests ({data.totalRequests})
                 </button>
                 <button
                   onClick={() => setActiveTab('active')}
@@ -184,7 +164,8 @@ export default function BloodRequestsBell() {
                 disabled={loading}
                 className="text-xs text-red-600 font-bold hover:underline flex items-center gap-1 cursor-pointer"
               >
-                🔄 Refresh
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>Refresh</span>
               </button>
             </div>
 
@@ -193,7 +174,7 @@ export default function BloodRequestsBell() {
                 {displayRequests.map((r) => (
                   <div
                     key={r._id}
-                    className="p-4 rounded-2xl border border-slate-100 hover:border-red-200 bg-slate-50/60 hover:bg-white transition-all flex flex-wrap items-center justify-between gap-3 shadow-2xs"
+                    className="p-4 rounded-2xl border border-slate-100 hover:border-red-200 bg-slate-50/60 hover:bg-white transition-all flex flex-wrap items-center justify-between gap-3 shadow-sm"
                   >
                     <div className="flex items-center gap-3.5">
                       <BloodChip group={r.bloodGroup} size="sm" />
@@ -203,9 +184,9 @@ export default function BloodRequestsBell() {
                           <StatusBadge s={r.status} />
                         </div>
                         <div className="text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                          <span>📍 {r.locationName}</span>
-                          <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3 h-3 text-red-600 inline" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
-                          <span>🕒 {r.createdAgo}</span>
+                          <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3 text-slate-400" /> {r.locationName}</span>
+                          <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3 h-3 text-red-600" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
+                          <span className="inline-flex items-center gap-1"><Clock className="w-3 h-3 text-slate-400" /> {r.createdAgo}</span>
                         </div>
                       </div>
                     </div>
@@ -224,7 +205,7 @@ export default function BloodRequestsBell() {
               </div>
             ) : (
               <div className="p-8 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200 text-slate-500 text-xs flex flex-col items-center gap-2">
-                <span className="text-2xl">📋</span>
+                <ClipboardList className="w-6 h-6 text-slate-400" />
                 <span>No blood requests found in the network.</span>
               </div>
             )}
@@ -244,7 +225,7 @@ export default function BloodRequestsBell() {
         className="bell-btn relative p-2 rounded-full hover:bg-red-50 text-slate-700 transition-all duration-150 cursor-pointer flex items-center justify-center shrink-0"
         title="Live Blood Requests & Demands"
       >
-        <span className="text-xl">🔔</span>
+        <Bell className="w-5 h-5" />
         {badgeCount > 0 && (
           <span className="bell-dot">
             {badgeCount > 9 ? '9+' : badgeCount}
@@ -252,7 +233,6 @@ export default function BloodRequestsBell() {
         )}
       </button>
 
-      {/* Render via React Portal on document.body to escape header stacking context */}
       {typeof document !== 'undefined' && createPortal(modalContent, document.body)}
     </>
   )

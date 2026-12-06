@@ -1,15 +1,16 @@
 import { useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { MapPin, X, Ruler } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
-import { PageHeader, Loader, BloodChip, UrgencyBadge, StatusBadge } from '../../components/ui'
+import { PageHeader, Loader, BloodChip, UrgencyBadge, StatusBadge, BloodDropIcon } from '../../components/ui'
 import { formatDate } from '../../utils/helpers'
 
 export default function AdminRequests() {
   const { showToast } = useToast()
   const [searchParams] = useSearchParams()
-  const filterUrgency = searchParams.get('urgency') // e.g. 'Normal', 'Urgent', 'Critical'
-  const filterStatus = searchParams.get('status') // e.g. 'DONOR_RESPONDED'
+  const filterUrgency = searchParams.get('urgency')
+  const filterStatus = searchParams.get('status')
 
   const [data, setData] = useState(null)
   const [detail, setDetail] = useState(null)
@@ -38,16 +39,19 @@ export default function AdminRequests() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader 
-        title="🩸 Request Management" 
+      <PageHeader
+        icon={<BloodDropIcon className="w-6 h-6 text-red-600" />}
+        title="Request Management"
         subtitle={
-          hasFilter 
+          hasFilter
             ? `Showing only ${filterUrgency || ''} ${filterStatus ? filterStatus.replace(/_/g, ' ') : ''} requests.`
-            : "All blood requests with status control."
+            : 'All blood requests with status control.'
         }
       >
         {hasFilter && (
-          <Link to="/admin/requests" className="btn btn-outline btn-sm">Clear Filter ✕</Link>
+          <Link to="/admin/requests" className="btn btn-outline btn-sm">
+            Clear Filter <X className="w-3.5 h-3.5" />
+          </Link>
         )}
       </PageHeader>
       <div className="space-y-3">
@@ -58,7 +62,10 @@ export default function AdminRequests() {
               <div>
                 <div className="font-mono text-xs text-slate-400">{r.requestId}</div>
                 <div className="font-semibold text-slate-800 text-sm">{r.requesterName} • {r.hospitalName}</div>
-                <div className="text-xs text-slate-500">📍 {r.locationName} • {r.unitsRequired}u • {r.createdAgo}</div>
+                <div className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3" /> {r.locationName}</span>
+                  <span>• {r.unitsRequired}u • {r.createdAgo}</span>
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -74,7 +81,7 @@ export default function AdminRequests() {
           <div className="card p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3"><BloodChip group={detail.request.bloodGroup} /><div><div className="font-mono text-xs text-slate-400">{detail.request.requestId}</div><div className="font-bold text-slate-800">{detail.request.hospitalName}</div></div></div>
-              <button onClick={() => setDetail(null)} className="btn btn-ghost btn-sm">✕</button>
+              <button onClick={() => setDetail(null)} className="btn btn-ghost btn-sm p-1.5"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
               <div><b>Requester:</b> {detail.request.requesterName}</div>
@@ -89,7 +96,9 @@ export default function AdminRequests() {
             <div className="space-y-2 mb-4">
               {detail.matches.length ? detail.matches.map((m, i) => (
                 <div key={i} className="flex items-center justify-between p-2 rounded-lg border border-slate-100">
-                  <div className="text-sm"><b>{m.donorName}</b> • {m.bloodGroup} • 📏 {m.distanceKm != null ? m.distanceKm + ' km' : 'N/A'}</div>
+                  <div className="text-sm flex items-center gap-1.5 flex-wrap">
+                    <b>{m.donorName}</b> • {m.bloodGroup} • <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400" /> {m.distanceKm != null ? m.distanceKm + ' km' : 'N/A'}</span>
+                  </div>
                   <span className={`badge ${m.responseStatus === 'ACCEPTED' ? 'badge-accepted' : m.responseStatus === 'REJECTED' ? 'badge-rejected' : 'badge-pending'}`}>{m.responseStatus}</span>
                 </div>
               )) : <p className="text-sm text-slate-400">No matching donors recorded.</p>}

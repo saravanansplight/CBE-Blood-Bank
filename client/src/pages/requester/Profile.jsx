@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { User, Save, KeyRound } from 'lucide-react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -63,7 +64,8 @@ export default function RequesterProfile() {
   return (
     <div className="max-w-5xl mx-auto animate-fade-in">
       <PageHeader
-        title="👤 Requester Profile"
+        icon={<User className="w-6 h-6 text-red-600" />}
+        title="Requester Profile"
         subtitle="Manage your personal details and registered Mail ID for emergency blood requests."
       />
 
@@ -117,7 +119,8 @@ export default function RequesterProfile() {
 
           <div className="pt-2">
             <button type="submit" disabled={busy} className="btn btn-primary px-6">
-              {busy ? 'Saving...' : '💾 Save Profile'}
+              <Save className="w-4 h-4" />
+              <span>{busy ? 'Saving...' : 'Save Profile'}</span>
             </button>
           </div>
         </form>
@@ -141,8 +144,8 @@ export default function RequesterProfile() {
           </div>
 
           <details className="card p-5">
-            <summary className="cursor-pointer font-semibold text-slate-700 select-none">
-              🔑 Change Password
+            <summary className="cursor-pointer font-semibold text-slate-700 select-none flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-amber-500" /> Change Password
             </summary>
             <form onSubmit={changePw} className="mt-4 space-y-3">
               <input

@@ -29,7 +29,7 @@ export default function DonorRegister() {
     try {
       const data = await api('/auth/register/donor', { method: 'POST', auth: false, body: form })
       login({ token: data.token, role: 'donor', fullName: data.fullName })
-      showToast('Registration successful! Welcome aboard 🎉', 'success')
+      showToast('Registration successful! Welcome aboard.', 'success')
       setTimeout(() => navigate('/donor/dashboard'), 900)
     } catch (err) {
       showToast(err.message, 'error'); setBusy(false)

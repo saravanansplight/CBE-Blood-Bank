@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import api from '../../api/client'
-import { PageHeader, Loader, EmptyState, RequestCard } from '../../components/ui'
+import { PageHeader, Loader, EmptyState, RequestCard, BloodDropIcon, UrgencyDot } from '../../components/ui'
 
 export default function ActiveRequests() {
   const [data, setData] = useState(null)
@@ -18,10 +18,14 @@ export default function ActiveRequests() {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader title="🩸 Active Blood Requests" subtitle="The common board visible to every donor. Requests matching your blood group are highlighted." />
+      <PageHeader
+        icon={<BloodDropIcon className="w-6 h-6 text-red-600" />}
+        title="Active Blood Requests"
+        subtitle="The common board visible to every donor. Requests matching your blood group are highlighted."
+      />
       <div className="flex flex-wrap items-center gap-3 mb-6">
         <div className="card px-5 py-3 flex items-center gap-3">
-          <span className="text-2xl">🔴</span>
+          <UrgencyDot u="Critical" className="w-3.5 h-3.5" />
           <div><div className="text-2xl font-extrabold text-red-600 leading-none">{data.total}</div><div className="text-xs text-slate-500">Active Requests</div></div>
         </div>
         <div className="hidden sm:flex flex-wrap gap-2">
@@ -31,7 +35,7 @@ export default function ActiveRequests() {
         </div>
       </div>
       <div className="space-y-4">
-        {data.requests.length ? data.requests.map((r) => <RequestCard key={r._id} r={r} basePath="/donor/request" />) : <EmptyState msg="No active blood requests right now." icon="🩸" />}
+        {data.requests.length ? data.requests.map((r) => <RequestCard key={r._id} r={r} basePath="/donor/request" />) : <EmptyState msg="No active blood requests right now." icon={<BloodDropIcon className="w-7 h-7 text-red-400" />} />}
       </div>
     </div>
   )

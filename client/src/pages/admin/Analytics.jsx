@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
+import { TrendingUp, Users, CheckCircle2, Bell, HeartHandshake } from 'lucide-react'
 import api from '../../api/client'
-import { StatCard, Loader, StatusBadge } from '../../components/ui'
+import { StatCard, Loader, StatusBadge, PageHeader } from '../../components/ui'
 
 export default function AdminAnalytics() {
   const [a, setA] = useState(null)
@@ -17,15 +18,16 @@ export default function AdminAnalytics() {
 
   return (
     <div className="animate-fade-in">
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-slate-800">📈 Analytics</h1>
-        <p className="text-slate-500 text-sm">Network insights across Coimbatore.</p>
-      </div>
+      <PageHeader
+        icon={<TrendingUp className="w-6 h-6 text-red-600" />}
+        title="Analytics"
+        subtitle="Network insights across Coimbatore."
+      />
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Donors" value={a.totalDonors} icon="👥" accent="red" />
-        <StatCard label="Available" value={a.availableDonors} icon="✅" accent="green" />
-        <StatCard label="Notifications Sent" value={a.notificationsSent} icon="🔔" accent="amber" />
-        <StatCard label="Responses" value={a.donorResponses.total} icon="🤝" accent="blue" />
+        <StatCard label="Total Donors" value={a.totalDonors} icon={<Users className="w-7 h-7" />} accent="red" />
+        <StatCard label="Available" value={a.availableDonors} icon={<CheckCircle2 className="w-7 h-7" />} accent="green" />
+        <StatCard label="Notifications Sent" value={a.notificationsSent} icon={<Bell className="w-7 h-7" />} accent="amber" />
+        <StatCard label="Responses" value={a.donorResponses.total} icon={<HeartHandshake className="w-7 h-7" />} accent="blue" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { urgencyClass, urgencyDot, statusClass, availabilityClass } from '../utils/helpers'
+import { MapPin, Ruler, Clock, Check, X, Inbox, ArrowRight } from 'lucide-react'
+import { urgencyClass, statusClass, availabilityClass } from '../utils/helpers'
 
-export function BloodDropIcon({ className = "w-5 h-5", fill = "currentColor" }) {
+export function BloodDropIcon({ className = 'w-5 h-5', fill = 'currentColor' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill={fill} aria-hidden="true">
       <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
@@ -9,7 +10,7 @@ export function BloodDropIcon({ className = "w-5 h-5", fill = "currentColor" }) 
   )
 }
 
-export function HeartIcon({ className = "w-5 h-5", fill = "currentColor" }) {
+export function HeartIcon({ className = 'w-5 h-5', fill = 'currentColor' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill={fill} aria-hidden="true">
       <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
@@ -17,16 +18,28 @@ export function HeartIcon({ className = "w-5 h-5", fill = "currentColor" }) {
   )
 }
 
+export function UrgencyDot({ u, className = '' }) {
+  const color = u === 'Critical' ? 'bg-red-500' : u === 'Urgent' ? 'bg-amber-500' : 'bg-emerald-500'
+  return <span className={`inline-block w-2.5 h-2.5 rounded-full shrink-0 ${color} ${className}`} aria-hidden="true" />
+}
+
 export function BloodChip({ group, size = '' }) {
   return <span className={`bg-chip ${size === 'sm' ? 'bg-chip-sm' : ''}`}>{group}</span>
 }
 
 export function UrgencyBadge({ u }) {
-  return <span className={`badge ${urgencyClass(u)}`}>{urgencyDot(u)} {u}</span>
+  return (
+    <span className={`badge ${urgencyClass(u)}`}>
+      <UrgencyDot u={u} />
+      <span>{u}</span>
+    </span>
+  )
 }
+
 export function StatusBadge({ s }) {
   return <span className={`badge ${statusClass(s)}`}>{s.replace(/_/g, ' ')}</span>
 }
+
 export function AvailabilityBadge({ a }) {
   return <span className={`badge ${availabilityClass(a)}`}>{a}</span>
 }
@@ -47,7 +60,8 @@ export function StatCard({ label, value, icon, accent = 'red', to }) {
         <div className="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 truncate">{label}</div>
         {to && (
           <div className="text-[11px] font-bold text-slate-400 mt-1 flex items-center gap-1 group-hover:text-red-600 transition-colors">
-            <span>View →</span>
+            <span>View</span>
+            <ArrowRight className="w-3 h-3" />
           </div>
         )}
       </div>
@@ -76,21 +90,26 @@ export function Loader() {
   return <div className="flex justify-center py-20"><div className="spinner" /></div>
 }
 
-export function EmptyState({ msg, icon = '📭' }) {
+export function EmptyState({ msg, icon }) {
   return (
     <div className="card p-12 text-center">
-      <div className="text-5xl mb-3">{icon}</div>
+      <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+        {icon || <Inbox className="w-7 h-7" />}
+      </div>
       <p className="text-slate-500">{msg}</p>
     </div>
   )
 }
 
-export function PageHeader({ title, subtitle, children }) {
+export function PageHeader({ title, subtitle, icon, children }) {
   return (
     <div className="mb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-800">{title}</h1>
+          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2.5">
+            {icon && <span className="shrink-0">{icon}</span>}
+            <span>{title}</span>
+          </h1>
           {subtitle && <p className="text-slate-500 text-sm mt-0.5">{subtitle}</p>}
         </div>
         {children}
@@ -102,12 +121,12 @@ export function PageHeader({ title, subtitle, children }) {
 // Shared blood-request card used by donor Active & Matching lists
 export function RequestCard({ r, basePath }) {
   const matchBadge = r.isMatching
-    ? <span className="badge badge-match">🟢 Matching Blood Group</span>
+    ? <span className="badge badge-match"><span className="w-2 h-2 rounded-full bg-white" /> Matching Blood Group</span>
     : <span className="badge bg-slate-100 text-slate-500">Available Request</span>
   const respBadge = r.myResponse === 'ACCEPTED'
-    ? <span className="badge badge-accepted">✓ You Accepted</span>
+    ? <span className="badge badge-accepted"><Check className="w-3 h-3" /> You Accepted</span>
     : r.myResponse === 'REJECTED'
-    ? <span className="badge badge-rejected">✕ You Declined</span>
+    ? <span className="badge badge-rejected"><X className="w-3 h-3" /> You Declined</span>
     : null
   return (
     <div className={`card card-hover p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${r.isMatching ? 'border-l-4 border-l-green-500' : ''}`}>
@@ -120,10 +139,10 @@ export function RequestCard({ r, basePath }) {
           </div>
           <div className="font-bold text-slate-800">{r.hospitalName || 'Hospital'}</div>
           <div className="text-sm text-slate-500 flex flex-wrap gap-x-4 gap-y-1 mt-0.5">
-            <span>📍 {r.locationName}</span>
-            <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3.5 h-3.5 text-red-600 inline" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
-            {r.distance && <span>📏 {r.distance}</span>}
-            <span>🕒 {r.createdAgo}</span>
+            <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {r.locationName}</span>
+            <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3.5 h-3.5 text-red-600" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
+            {r.distance && <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400" /> {r.distance}</span>}
+            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400" /> {r.createdAgo}</span>
           </div>
         </div>
       </div>
@@ -142,7 +161,7 @@ export function BloodGroupSummary({ byGroup, total }) {
     <div className="card p-6">
       <div className="flex items-center justify-between mb-4">
         <h3 className="font-bold text-slate-800">Current Active Requests — Blood Group Demand</h3>
-        <span className="badge badge-critical">🔴 {total} Active</span>
+        <span className="badge badge-critical"><UrgencyDot u="Critical" /> {total} Active</span>
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {order.map((g) => {

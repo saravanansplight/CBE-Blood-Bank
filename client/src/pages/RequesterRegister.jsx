@@ -22,7 +22,7 @@ export default function RequesterRegister() {
     try {
       const data = await api('/auth/register/requester', { method: 'POST', auth: false, body: form })
       login({ token: data.token, role: 'requester', fullName: data.fullName })
-      showToast('Registration successful! Welcome 🎉', 'success')
+      showToast('Registration successful! Welcome aboard.', 'success')
       setTimeout(() => navigate('/requester/dashboard'), 900)
     } catch (err) {
       showToast(err.message, 'error'); setBusy(false)

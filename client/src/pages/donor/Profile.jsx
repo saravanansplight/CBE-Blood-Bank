@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { User, Save, MapPin, KeyRound } from 'lucide-react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -53,7 +54,11 @@ export default function DonorProfile() {
 
   return (
     <div className="max-w-6xl mx-auto animate-fade-in">
-      <PageHeader title="👤 My Profile" subtitle="Edit your details. Your display name updates instantly across the portal, requester and admin views." />
+      <PageHeader
+        icon={<User className="w-6 h-6 text-red-600" />}
+        title="My Profile"
+        subtitle="Edit your details. Your display name updates instantly across the portal, requester and admin views."
+      />
       <div className="grid lg:grid-cols-3 gap-6">
         <form onSubmit={save} className="card p-6 lg:col-span-2 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
@@ -88,7 +93,10 @@ export default function DonorProfile() {
             </div>
           </div>
           <div><label className="field-label">Last Donation Date</label><input type="date" className="input" value={form.lastDonationDate} onChange={(e) => set('lastDonationDate', e.target.value)} /></div>
-          <button type="submit" disabled={busy} className="btn btn-primary">{busy ? 'Saving...' : '💾 Save Changes'}</button>
+          <button type="submit" disabled={busy} className="btn btn-primary">
+            <Save className="w-4 h-4" />
+            <span>{busy ? 'Saving...' : 'Save Changes'}</span>
+          </button>
         </form>
 
         <div className="space-y-4">
@@ -97,10 +105,12 @@ export default function DonorProfile() {
             <div className="font-bold text-lg text-slate-800">{d.fullName}</div>
             <div className="flex justify-center mt-2"><BloodChip group={d.bloodGroup} size="sm" /></div>
             <div className="mt-3"><AvailabilityBadge a={d.availabilityStatus} /></div>
-            <div className="text-sm text-slate-400 mt-2">📍 {d.locationName}</div>
+            <div className="text-sm text-slate-400 mt-2 inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {d.locationName}</div>
           </div>
           <details className="card p-5">
-            <summary className="cursor-pointer font-semibold text-slate-700">🔑 Change Password</summary>
+            <summary className="cursor-pointer font-semibold text-slate-700 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-amber-500" /> Change Password
+            </summary>
             <form onSubmit={changePw} className="mt-4 space-y-3">
               <input type="password" className="input" placeholder="Current password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} required />
               <input type="password" className="input" placeholder="New password (min 6)" minLength="6" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} required />
