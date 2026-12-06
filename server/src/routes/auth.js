@@ -166,7 +166,10 @@ router.post('/login', async (req, res) => {
     if (!user) {
       return res.status(401).json({ message: 'No account found with that Mail ID or username.' });
     }
-    const match = await bcrypt.compare(password, user.passwordHash);
+    let match = await bcrypt.compare(password, user.passwordHash);
+    if (!match && typeof password === 'string' && password !== password.trim()) {
+      match = await bcrypt.compare(password.trim(), user.passwordHash);
+    }
     if (!match) {
       return res.status(401).json({ message: 'Invalid password. Please check your password and try again.' });
     }

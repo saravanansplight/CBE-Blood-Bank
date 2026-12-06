@@ -21,13 +21,21 @@ export default function Login() {
     e.preventDefault()
     setBusy(true)
     try {
-      const data = await api('/auth/login', { method: 'POST', auth: false, body: form })
+      const data = await api('/auth/login', {
+        method: 'POST',
+        auth: false,
+        body: { username: form.username.trim(), password: form.password },
+      })
       login({ token: data.token, role: data.role, fullName: data.fullName })
       showToast('Login successful! Redirecting...', 'success')
       setTimeout(() => navigate(portalHome(data.role)), 700)
     } catch (err) {
       showToast(err.message, 'error'); setBusy(false)
     }
+  }
+
+  const fillDemo = (mail, pass) => {
+    setForm({ username: mail, password: pass })
   }
 
   return (
@@ -93,13 +101,25 @@ export default function Login() {
 
           <details className="mt-4 card p-4 text-sm">
             <summary className="cursor-pointer font-semibold text-slate-600 flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-amber-500" /> Demo login credentials
+              <KeyRound className="w-4 h-4 text-amber-500" /> Demo login credentials (click to fill)
             </summary>
             <div className="mt-3 grid gap-2 text-xs">
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Admin:</b> admin / admin123</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Requester Mail ID:</b> priya1@example.com / priya1</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (O+) Mail ID:</b> arun.o@example.com / donor123</div>
-              <div className="bg-slate-50 rounded px-3 py-2"><b>Donor (A+) Mail ID:</b> arun.a@example.com / donor123</div>
+              {[
+                { label: 'Admin', mail: 'admin', pass: 'admin123' },
+                { label: 'Requester Mail ID', mail: 'priya1@example.com', pass: 'priya1' },
+                { label: 'Donor (O+) Mail ID', mail: 'arun.o@example.com', pass: 'donor123' },
+                { label: 'Donor (A+) Mail ID', mail: 'arun.a@example.com', pass: 'donor123' },
+              ].map((d) => (
+                <button
+                  key={d.mail}
+                  type="button"
+                  onClick={() => fillDemo(d.mail, d.pass)}
+                  className="bg-slate-50 hover:bg-red-50 border border-transparent hover:border-red-200 rounded px-3 py-2 text-left flex items-center justify-between transition-colors cursor-pointer"
+                >
+                  <span><b>{d.label}:</b> {d.mail} / {d.pass}</span>
+                  <span className="text-[11px] font-semibold text-red-600">Fill</span>
+                </button>
+              ))}
             </div>
           </details>
         </div>
