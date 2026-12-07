@@ -32,20 +32,20 @@ export default function RequesterRegister() {
   return (
     <div className="bg-slate-50 min-h-screen">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
           <Logo />
           <Link to="/login" className="btn btn-outline btn-sm">Login</Link>
         </div>
       </header>
-      <main className="max-w-xl mx-auto px-4 py-8">
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-3xl mb-3 text-red-600">
-            <BloodDropIcon className="w-8 h-8 text-red-600" />
+      <main className="max-w-xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+        <div className="text-center mb-5 sm:mb-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-3xl mb-3 text-red-600">
+            <BloodDropIcon className="w-7 h-7 sm:w-8 sm:h-8 text-red-600" />
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-800">Register as Requester</h1>
-          <p className="text-slate-500 mt-1">Create an account to raise emergency blood requests in Coimbatore.</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800">Register as Requester</h1>
+          <p className="text-slate-500 text-sm sm:text-base mt-1">Create an account to raise emergency blood requests in Coimbatore.</p>
         </div>
-        <form onSubmit={submit} className="card p-6 md:p-8 space-y-5">
+        <form onSubmit={submit} className="card p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-5">
           <div><label className="field-label">Full Name *</label><input className="input" placeholder="e.g. Priya Subramanian" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} required /></div>
           <div className="grid md:grid-cols-2 gap-4">
             <div><label className="field-label">Username *</label><input className="input" placeholder="Choose a username" value={form.username} onChange={(e) => set('username', e.target.value)} required /></div>

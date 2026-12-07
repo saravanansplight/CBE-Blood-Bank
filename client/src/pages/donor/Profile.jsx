@@ -59,8 +59,8 @@ export default function DonorProfile() {
         title="My Profile"
         subtitle="Edit your details. Your display name updates instantly across the portal, requester and admin views."
       />
-      <div className="grid lg:grid-cols-3 gap-6">
-        <form onSubmit={save} className="card p-6 lg:col-span-2 space-y-4">
+      <div className="grid lg:grid-cols-3 gap-5 sm:gap-6">
+        <form onSubmit={save} className="card p-4 sm:p-6 lg:col-span-2 space-y-4">
           <div className="grid md:grid-cols-2 gap-4">
             <div><label className="field-label">Display Name *</label><input className="input" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} required /></div>
             <div><label className="field-label">Mail ID (Login Email) *</label><input type="email" className="input" value={form.email} onChange={(e) => set('email', e.target.value)} required /></div>
@@ -93,7 +93,7 @@ export default function DonorProfile() {
             </div>
           </div>
           <div><label className="field-label">Last Donation Date</label><input type="date" className="input" value={form.lastDonationDate} onChange={(e) => set('lastDonationDate', e.target.value)} /></div>
-          <button type="submit" disabled={busy} className="btn btn-primary">
+          <button type="submit" disabled={busy} className="btn btn-primary w-full sm:w-auto">
             <Save className="w-4 h-4" />
             <span>{busy ? 'Saving...' : 'Save Changes'}</span>
           </button>

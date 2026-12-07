@@ -16,14 +16,14 @@ export default function AdminDashboard() {
   return (
     <div className="animate-fade-in">
       <div className="card overflow-hidden mb-6">
-        <div className="hero-grad hero-grid p-6 text-white flex items-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
-            <Shield className="w-8 h-8 text-white" />
+        <div className="hero-grad hero-grid p-4 sm:p-6 text-white flex items-center gap-3 sm:gap-4">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+            <Shield className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
           </div>
-          <div><h1 className="text-2xl md:text-3xl font-extrabold">Admin Control Center</h1><p className="text-red-100 text-sm">Monitor donors, requests &amp; responses across Coimbatore</p></div>
+          <div className="min-w-0"><h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold">Admin Control Center</h1><p className="text-red-100 text-xs sm:text-sm">Monitor donors, requests &amp; responses across Coimbatore</p></div>
         </div>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-6">
         <StatCard label="Total Donors" value={stats.totalDonors} icon={<Users className="w-7 h-7" />} accent="red" to="/admin/donors" />
         <StatCard label="Active Requests" value={stats.totalActiveRequests} icon={<BloodDropIcon className="w-7 h-7 text-blue-600" />} accent="blue" to="/admin/requests" />
         <StatCard label="Normal" value={stats.normalRequests} icon={<UrgencyDot u="Normal" className="w-4 h-4" />} accent="green" to="/admin/requests?urgency=Normal" />

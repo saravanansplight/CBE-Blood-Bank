@@ -36,7 +36,7 @@ export default function FindBlood() {
         title="Find Blood Donors"
         subtitle="Search available donors by blood group & Coimbatore location. Private addresses are never shown."
       />
-      <form onSubmit={search} className="card p-5 mb-6 grid sm:grid-cols-4 gap-3">
+      <form onSubmit={search} className="card p-4 sm:p-5 mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label className="field-label">Blood Group</label>
           <select className="select" value={filters.bloodGroup} onChange={(e) => set('bloodGroup', e.target.value)}>

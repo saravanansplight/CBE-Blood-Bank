@@ -56,8 +56,8 @@ export function StatCard({ label, value, icon, accent = 'red', to }) {
   const inner = (
     <>
       <div className="flex-1 min-w-0">
-        <div className={`text-3xl font-extrabold ${theme.text}`}>{value}</div>
-        <div className="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 truncate">{label}</div>
+        <div className={`text-2xl sm:text-3xl font-extrabold leading-tight ${theme.text}`}>{value}</div>
+        <div className="text-xs sm:text-sm text-slate-500 font-semibold mt-0.5 leading-snug">{label}</div>
         {to && (
           <div className="text-[11px] font-bold text-slate-400 mt-1 flex items-center gap-1 group-hover:text-red-600 transition-colors">
             <span>View</span>
@@ -73,14 +73,14 @@ export function StatCard({ label, value, icon, accent = 'red', to }) {
 
   if (to) {
     return (
-      <Link to={to} className="card stat-card p-5 group cursor-pointer border border-slate-100 hover:border-red-200">
+      <Link to={to} className="card stat-card p-4 sm:p-5 group cursor-pointer border border-slate-100 hover:border-red-200">
         {inner}
       </Link>
     )
   }
 
   return (
-    <div className="card stat-card p-5 border border-slate-100">
+    <div className="card stat-card p-4 sm:p-5 border border-slate-100">
       {inner}
     </div>
   )
@@ -92,25 +92,25 @@ export function Loader() {
 
 export function EmptyState({ msg, icon }) {
   return (
-    <div className="card p-12 text-center">
+    <div className="card p-8 sm:p-12 text-center">
       <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
         {icon || <Inbox className="w-7 h-7" />}
       </div>
-      <p className="text-slate-500">{msg}</p>
+      <p className="text-slate-500 text-sm sm:text-base">{msg}</p>
     </div>
   )
 }
 
 export function PageHeader({ title, subtitle, icon, children }) {
   return (
-    <div className="mb-6 animate-fade-in">
+    <div className="mb-5 sm:mb-6 animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-800 flex items-center gap-2.5">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-800 flex items-center gap-2.5">
             {icon && <span className="shrink-0">{icon}</span>}
             <span>{title}</span>
           </h1>
-          {subtitle && <p className="text-slate-500 text-sm mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-slate-500 text-xs sm:text-sm mt-0.5">{subtitle}</p>}
         </div>
         {children}
       </div>
@@ -129,24 +129,24 @@ export function RequestCard({ r, basePath }) {
     ? <span className="badge badge-rejected"><X className="w-3 h-3" /> You Declined</span>
     : null
   return (
-    <div className={`card card-hover p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${r.isMatching ? 'border-l-4 border-l-green-500' : ''}`}>
-      <div className="flex items-center gap-4">
+    <div className={`card card-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${r.isMatching ? 'border-l-4 border-l-green-500' : ''}`}>
+      <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
         <BloodChip group={r.bloodGroup} />
-        <div>
-          <div className="flex items-center gap-2 flex-wrap mb-1">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-1">
             <span className="font-mono text-xs text-slate-400">{r.requestId}</span>
             {matchBadge}{respBadge}
           </div>
-          <div className="font-bold text-slate-800">{r.hospitalName || 'Hospital'}</div>
-          <div className="text-sm text-slate-500 flex flex-wrap gap-x-4 gap-y-1 mt-0.5">
-            <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400" /> {r.locationName}</span>
-            <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3.5 h-3.5 text-red-600" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
-            {r.distance && <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400" /> {r.distance}</span>}
-            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400" /> {r.createdAgo}</span>
+          <div className="font-bold text-slate-800 break-words">{r.hospitalName || 'Hospital'}</div>
+          <div className="text-xs sm:text-sm text-slate-500 flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 mt-0.5">
+            <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.locationName}</span>
+            <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3.5 h-3.5 text-red-600 shrink-0" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
+            {r.distance && <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.distance}</span>}
+            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.createdAgo}</span>
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
         <UrgencyBadge u={r.urgency} />
         <Link to={`${basePath}/${r._id}`} className="btn btn-primary btn-sm">View</Link>
       </div>
@@ -158,19 +158,19 @@ export function RequestCard({ r, basePath }) {
 export function BloodGroupSummary({ byGroup, total }) {
   const order = ['A+','A-','B+','B-','AB+','AB-','O+','O-']
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-bold text-slate-800">Current Active Requests — Blood Group Demand</h3>
-        <span className="badge badge-critical"><UrgencyDot u="Critical" /> {total} Active</span>
+    <div className="card p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h3 className="font-bold text-slate-800 text-sm sm:text-base">Current Active Requests — Blood Group Demand</h3>
+        <span className="badge badge-critical shrink-0"><UrgencyDot u="Critical" /> {total} Active</span>
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 min-[380px]:grid-cols-4 gap-2.5 sm:gap-3">
         {order.map((g) => {
           const n = byGroup[g] || 0
           const hot = n > 0
           return (
-            <div key={g} className={`rounded-xl p-3 text-center ${hot ? 'bg-red-50 border border-red-100' : 'bg-slate-50'}`}>
+            <div key={g} className={`rounded-xl p-2.5 sm:p-3 text-center ${hot ? 'bg-red-50 border border-red-100' : 'bg-slate-50'}`}>
               <div className="flex justify-center mb-1"><BloodChip group={g} size="sm" /></div>
-              <div className={`text-xl font-extrabold ${hot ? 'text-red-600' : 'text-slate-400'}`}>{n}</div>
+              <div className={`text-lg sm:text-xl font-extrabold ${hot ? 'text-red-600' : 'text-slate-400'}`}>{n}</div>
               <div className="text-[10px] text-slate-400 uppercase">{n === 1 ? 'Request' : 'Requests'}</div>
             </div>
           )

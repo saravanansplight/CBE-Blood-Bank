@@ -39,7 +39,7 @@ export default function CreateRequest() {
         <h1 className="text-2xl font-extrabold text-slate-800">Create Blood Request</h1>
         <p className="text-slate-500 text-sm">Matching blood-group donors across Coimbatore will be notified instantly.</p>
       </div>
-      <form onSubmit={submit} className="card p-6 md:p-8 space-y-5">
+      <form onSubmit={submit} className="card p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-5">
         <div className="grid md:grid-cols-2 gap-4">
           <div>
             <label className="field-label">Blood Group Required *</label>
@@ -60,11 +60,11 @@ export default function CreateRequest() {
         </div>
         <div>
           <label className="field-label">Urgency *</label>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2">
             {['Normal', 'Urgent', 'Critical'].map((val) => (
               <label key={val} className="cursor-pointer">
                 <input type="radio" name="urgency" className="hidden" checked={form.urgency === val} onChange={() => set('urgency', val)} />
-                <div className={`border-2 rounded-xl p-3 text-center text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${form.urgency === val ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
+                <div className={`border-2 rounded-xl p-3 min-h-[44px] text-center text-sm font-semibold flex items-center justify-center gap-2 transition-colors ${form.urgency === val ? 'border-red-500 bg-red-50 text-red-600' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>
                   <UrgencyDot u={val} />
                   <span>{val}</span>
                 </div>

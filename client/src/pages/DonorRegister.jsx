@@ -43,22 +43,22 @@ export default function DonorRegister() {
   return (
     <div className="bg-slate-50 min-h-screen">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
           <Logo />
           <Link to="/login" className="btn btn-outline btn-sm">Login</Link>
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-8">
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-3xl mb-3 text-red-600">
-            <HeartIcon className="w-8 h-8 text-red-600" />
+      <main className="max-w-3xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
+        <div className="text-center mb-5 sm:mb-6">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-2xl bg-red-50 flex items-center justify-center text-3xl mb-3 text-red-600">
+            <HeartIcon className="w-7 h-7 sm:w-8 sm:h-8 text-red-600" />
           </div>
-          <h1 className="text-3xl font-extrabold text-slate-800">Become a Blood Donor</h1>
-          <p className="text-slate-500 mt-1">Join the Coimbatore blood donor network and help save lives.</p>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-800">Become a Blood Donor</h1>
+          <p className="text-slate-500 text-sm sm:text-base mt-1">Join the Coimbatore blood donor network and help save lives.</p>
         </div>
 
-        <form onSubmit={submit} className="card p-6 md:p-8 space-y-5">
+        <form onSubmit={submit} className="card p-4 sm:p-6 md:p-8 space-y-4 sm:space-y-5">
           <div className="grid md:grid-cols-2 gap-4">
             <div><label className="field-label">Full Name *</label>{input('fullName', { placeholder: 'e.g. Arun Kumar', required: true })}</div>
             <div><label className="field-label">Username *</label>{input('username', { placeholder: 'Choose a username', required: true })}</div>
@@ -100,10 +100,10 @@ export default function DonorRegister() {
           </div>
           <div><label className="field-label">Last Donation Date (optional)</label>{input('lastDonationDate', { type: 'date' })}</div>
 
-          <div className="flex items-start gap-2 text-sm text-slate-500">
-            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required className="mt-1" />
-            <label>I confirm the details are accurate and consent to be contacted for matching blood requests in Coimbatore.</label>
-          </div>
+          <label className="flex items-start gap-2.5 text-sm text-slate-500 cursor-pointer py-1">
+            <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required className="mt-0.5 w-4 h-4 shrink-0 accent-red-600" />
+            <span>I confirm the details are accurate and consent to be contacted for matching blood requests in Coimbatore.</span>
+          </label>
           <button type="submit" disabled={busy} className="btn btn-primary w-full py-3 text-base flex items-center justify-center gap-2">
             <HeartIcon className="w-5 h-5 text-white" />
             <span>{busy ? 'Registering...' : 'Register as Donor'}</span>

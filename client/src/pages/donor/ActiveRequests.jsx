@@ -24,11 +24,11 @@ export default function ActiveRequests() {
         subtitle="The common board visible to every donor. Requests matching your blood group are highlighted."
       />
       <div className="flex flex-wrap items-center gap-3 mb-6">
-        <div className="card px-5 py-3 flex items-center gap-3">
+        <div className="card px-4 sm:px-5 py-3 flex items-center gap-3 w-full sm:w-auto">
           <UrgencyDot u="Critical" className="w-3.5 h-3.5" />
           <div><div className="text-2xl font-extrabold text-red-600 leading-none">{data.total}</div><div className="text-xs text-slate-500">Active Requests</div></div>
         </div>
-        <div className="hidden sm:flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2">
           {Object.entries(summary.byBloodGroup).map(([g, n]) => (
             <span key={g} className="badge bg-slate-100 text-slate-600">{g}: {n}</span>
           ))}

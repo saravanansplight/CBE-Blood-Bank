@@ -77,11 +77,11 @@ export default function AdminRequests() {
       </div>
 
       {detail && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={(e) => e.target === e.currentTarget && setDetail(null)}>
-          <div className="card p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3"><BloodChip group={detail.request.bloodGroup} /><div><div className="font-mono text-xs text-slate-400">{detail.request.requestId}</div><div className="font-bold text-slate-800">{detail.request.hospitalName}</div></div></div>
-              <button onClick={() => setDetail(null)} className="btn btn-ghost btn-sm p-1.5"><X className="w-4 h-4" /></button>
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-3 sm:p-4" onClick={(e) => e.target === e.currentTarget && setDetail(null)}>
+          <div className="card p-4 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="flex items-start sm:items-center justify-between gap-2 mb-4">
+              <div className="flex items-center gap-3 min-w-0"><BloodChip group={detail.request.bloodGroup} /><div className="min-w-0"><div className="font-mono text-xs text-slate-400">{detail.request.requestId}</div><div className="font-bold text-slate-800 break-words">{detail.request.hospitalName}</div></div></div>
+              <button onClick={() => setDetail(null)} className="btn btn-ghost btn-sm min-w-[40px] min-h-[40px] p-1.5 shrink-0" aria-label="Close modal"><X className="w-4 h-4" /></button>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
               <div><b>Requester:</b> {detail.request.requesterName}</div>
@@ -95,20 +95,20 @@ export default function AdminRequests() {
             <h4 className="font-bold text-slate-700 mb-2">Matching Donors &amp; Responses</h4>
             <div className="space-y-2 mb-4">
               {detail.matches.length ? detail.matches.map((m, i) => (
-                <div key={i} className="flex items-center justify-between p-2 rounded-lg border border-slate-100">
+                <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-100">
                   <div className="text-sm flex items-center gap-1.5 flex-wrap">
                     <b>{m.donorName}</b> • {m.bloodGroup} • <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400" /> {m.distanceKm != null ? m.distanceKm + ' km' : 'N/A'}</span>
                   </div>
-                  <span className={`badge ${m.responseStatus === 'ACCEPTED' ? 'badge-accepted' : m.responseStatus === 'REJECTED' ? 'badge-rejected' : 'badge-pending'}`}>{m.responseStatus}</span>
+                  <span className={`badge w-fit ${m.responseStatus === 'ACCEPTED' ? 'badge-accepted' : m.responseStatus === 'REJECTED' ? 'badge-rejected' : 'badge-pending'}`}>{m.responseStatus}</span>
                 </div>
               )) : <p className="text-sm text-slate-400">No matching donors recorded.</p>}
             </div>
-            <div className="flex flex-wrap gap-2 items-center pt-3 border-t border-slate-100">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:items-center pt-3 border-t border-slate-100">
               <span className="text-sm text-slate-500">Update status:</span>
-              <select id="statusSel" className="select max-w-xs" defaultValue={detail.request.status}>
+              <select id="statusSel" className="select w-full sm:max-w-xs" defaultValue={detail.request.status}>
                 {['DONORS_NOTIFIED', 'DONOR_RESPONDED', 'FULFILLED', 'CANCELLED', 'EXPIRED', 'NO_RESPONSE'].map((s) => <option key={s}>{s}</option>)}
               </select>
-              <button onClick={() => updateStatus(detail.request._id)} className="btn btn-primary btn-sm">Update</button>
+              <button onClick={() => updateStatus(detail.request._id)} className="btn btn-primary btn-sm w-full sm:w-auto">Update</button>
             </div>
           </div>
         </div>

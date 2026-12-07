@@ -53,14 +53,14 @@ export default function Login() {
         <p className="text-red-200 text-sm">© 2026 CBE BloodConnect</p>
       </div>
 
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-6 bg-slate-50">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-6 bg-slate-50">
         <div className="w-full max-w-md">
-          <div className="lg:hidden flex items-center gap-2 mb-8 justify-center">
+          <div className="lg:hidden flex items-center gap-2 mb-6 sm:mb-8 justify-center">
             <Logo />
           </div>
-          <div className="card p-8 animate-fade-in">
-            <h2 className="text-2xl font-extrabold text-slate-800 mb-1">Welcome Back</h2>
-            <p className="text-slate-500 text-sm mb-6">Login with your Mail ID to access your portal.</p>
+          <div className="card p-5 sm:p-8 animate-fade-in">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-slate-800 mb-1">Welcome Back</h2>
+            <p className="text-slate-500 text-sm mb-5 sm:mb-6">Login with your Mail ID to access your portal.</p>
             <form onSubmit={submit} className="space-y-4">
               <div>
                 <label className="field-label">Mail ID</label>
@@ -76,15 +76,15 @@ export default function Login() {
               <div>
                 <label className="field-label">Password</label>
                 <div className="relative">
-                  <input type={show ? 'text' : 'password'} className="input pr-14" placeholder="Enter your password" value={form.password}
+                  <input type={show ? 'text' : 'password'} className="input pr-16" placeholder="Enter your password" value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })} required />
-                  <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">{show ? 'Hide' : 'Show'}</button>
+                  <button type="button" onClick={() => setShow(!show)} className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 text-xs sm:text-sm px-2 py-1.5 min-h-[34px] font-medium">{show ? 'Hide' : 'Show'}</button>
                 </div>
               </div>
               <button type="submit" disabled={busy} className="btn btn-primary w-full py-3 text-base">{busy ? 'Logging in...' : 'Login'}</button>
             </form>
             <div className="divider" />
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5 sm:gap-3 text-sm">
               <Link to="/donor-register" className="btn btn-outline btn-sm">
                 <HeartIcon className="w-4 h-4 text-red-600" />
                 <span>New Donor</span>
@@ -94,14 +94,14 @@ export default function Login() {
                 <span>New Requester</span>
               </Link>
             </div>
-            <Link to="/" className="flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-red-600 mt-4">
+            <Link to="/" className="flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-red-600 mt-4 py-1.5">
               <ArrowLeft className="w-4 h-4" /> Back to home
             </Link>
           </div>
 
           <details className="mt-4 card p-4 text-sm">
-            <summary className="cursor-pointer font-semibold text-slate-600 flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-amber-500" /> Demo login credentials (click to fill)
+            <summary className="cursor-pointer font-semibold text-slate-600 flex items-center gap-2 py-1">
+              <KeyRound className="w-4 h-4 text-amber-500 shrink-0" /> Demo login credentials (click to fill)
             </summary>
             <div className="mt-3 grid gap-2 text-xs">
               {[
@@ -114,10 +114,10 @@ export default function Login() {
                   key={d.mail}
                   type="button"
                   onClick={() => fillDemo(d.mail, d.pass)}
-                  className="bg-slate-50 hover:bg-red-50 border border-transparent hover:border-red-200 rounded px-3 py-2 text-left flex items-center justify-between transition-colors cursor-pointer"
+                  className="bg-slate-50 hover:bg-red-50 border border-transparent hover:border-red-200 rounded-lg px-3 py-2.5 min-h-[40px] text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >
-                  <span><b>{d.label}:</b> {d.mail} / {d.pass}</span>
-                  <span className="text-[11px] font-semibold text-red-600">Fill</span>
+                  <span className="break-words min-w-0"><b>{d.label}:</b> {d.mail} / {d.pass}</span>
+                  <span className="text-[11px] font-semibold text-red-600 shrink-0">Fill</span>
                 </button>
               ))}
             </div>

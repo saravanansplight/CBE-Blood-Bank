@@ -102,9 +102,11 @@ apiRouter.get('/health', (req, res) => res.json({
 }));
 apiRouter.get('/db-status', (req, res) => res.json({ status: 'ok', ...getDBStatus() }));
 
-// Mount apiRouter on both '/api' and '/' so requests match under any Vercel rewrite scheme
+// Mount apiRouter on '/api', and also on '/' ONLY under Vercel serverless rewrites
 app.use('/api', apiRouter);
-app.use('/', apiRouter);
+if (process.env.VERCEL) {
+  app.use('/', apiRouter);
+}
 
 // ----- Static frontend (React build in production / standalone server) -----
 // On Vercel, static files are served by Vercel's CDN from outputDirectory — skip Express static serving

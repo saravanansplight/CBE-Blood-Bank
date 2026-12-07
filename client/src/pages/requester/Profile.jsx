@@ -69,8 +69,8 @@ export default function RequesterProfile() {
         subtitle="Manage your personal details and registered Mail ID for emergency blood requests."
       />
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <form onSubmit={save} className="card p-6 lg:col-span-2 space-y-5">
+      <div className="grid lg:grid-cols-3 gap-5 sm:gap-6">
+        <form onSubmit={save} className="card p-4 sm:p-6 lg:col-span-2 space-y-5">
           <h2 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-3">Personal Information</h2>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
@@ -118,7 +118,7 @@ export default function RequesterProfile() {
           </div>
 
           <div className="pt-2">
-            <button type="submit" disabled={busy} className="btn btn-primary px-6">
+            <button type="submit" disabled={busy} className="btn btn-primary w-full sm:w-auto px-6">
               <Save className="w-4 h-4" />
               <span>{busy ? 'Saving...' : 'Save Profile'}</span>
             </button>

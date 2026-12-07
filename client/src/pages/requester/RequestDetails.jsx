@@ -35,15 +35,15 @@ export default function RequesterRequestDetails() {
       </Link>
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <div className="card p-6">
+          <div className="card p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <BloodChip group={r.bloodGroup} />
-                <div><div className="font-mono text-xs text-slate-400">{r.requestId}</div><div className="font-bold text-lg text-slate-800">{r.hospitalName}</div></div>
+                <div className="min-w-0"><div className="font-mono text-xs text-slate-400">{r.requestId}</div><div className="font-bold text-base sm:text-lg text-slate-800 break-words">{r.hospitalName}</div></div>
               </div>
-              <div className="flex items-center gap-2"><UrgencyBadge u={r.urgency} /><StatusBadge s={r.status} /></div>
+              <div className="flex items-center gap-2 flex-wrap"><UrgencyBadge u={r.urgency} /><StatusBadge s={r.status} /></div>
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3 sm:gap-4 text-sm">
               <Row icon={<BloodDropIcon className="w-3.5 h-3.5 text-red-600" />} label="Units" value={r.unitsRequired} />
               <Row icon={<MapPin className="w-3.5 h-3.5" />} label="Location" value={r.locationName} />
               <Row icon={<Calendar className="w-3.5 h-3.5" />} label="Required" value={`${formatDate(r.requiredDate)} ${r.requiredTime || ''}`} />
@@ -96,10 +96,10 @@ export default function RequesterRequestDetails() {
                       </div>
 
                       {res.responseStatus === 'ACCEPTED' && res.donorMobile && (
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
                           <a
                             href={`tel:${res.donorMobile}`}
-                            className="btn btn-success btn-sm text-xs font-bold px-3 py-1.5 shadow-sm hover:scale-105"
+                            className="btn btn-success btn-sm w-full sm:w-auto text-xs font-bold px-3 py-2 shadow-sm hover:scale-105"
                           >
                             <Phone className="w-3.5 h-3.5" />
                             <span>Call:</span>

@@ -41,15 +41,15 @@ export default function DonorRequestDetails() {
       </button>
       <div className="grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
-          <div className="card p-6">
+          <div className="card p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 min-w-0">
                 <BloodChip group={r.bloodGroup} />
-                <div><div className="font-mono text-xs text-slate-400">{r.requestId}</div><div className="font-bold text-lg text-slate-800">{r.hospitalName}</div></div>
+                <div className="min-w-0"><div className="font-mono text-xs text-slate-400">{r.requestId}</div><div className="font-bold text-base sm:text-lg text-slate-800 break-words">{r.hospitalName}</div></div>
               </div>
               <UrgencyBadge u={r.urgency} />
             </div>
-            <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3 sm:gap-4 text-sm">
               <Row icon={<BloodDropIcon className="w-3.5 h-3.5 text-red-600" />} label="Units Required" value={r.unitsRequired} />
               <Row icon={<MapPin className="w-3.5 h-3.5" />} label="Location" value={r.locationName} />
               {r.distance && <Row icon={<Ruler className="w-3.5 h-3.5" />} label="Distance from you" value={r.distance} />}
@@ -81,16 +81,16 @@ export default function DonorRequestDetails() {
                       <Phone className="w-4 h-4 text-emerald-600" /> Requester Contact Details
                     </h4>
                     <div className="space-y-2 text-sm">
-                      <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-2 py-1.5 border-b border-slate-200">
                         <span className="text-slate-500 font-medium">Contact Person:</span>
                         <span className="font-bold text-slate-800">{r.requesterName}</span>
                       </div>
-                      <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-2 py-1.5 border-b border-slate-200">
                         <span className="text-slate-500 font-medium">Hospital:</span>
-                        <span className="font-bold text-slate-800">{r.hospitalName} ({r.locationName})</span>
+                        <span className="font-bold text-slate-800 break-words sm:text-right">{r.hospitalName} ({r.locationName})</span>
                       </div>
                       {r.requesterMobile && (
-                        <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-0.5 sm:gap-2 py-1.5 border-b border-slate-200">
                           <span className="text-slate-500 font-medium">Phone Number:</span>
                           <span className="font-bold text-slate-800 font-mono">{r.requesterMobile}</span>
                         </div>
@@ -101,7 +101,7 @@ export default function DonorRequestDetails() {
                       {r.requesterMobile && (
                         <a
                           href={`tel:${r.requesterMobile}`}
-                          className="btn btn-success btn-sm font-bold shadow-sm hover:scale-105"
+                          className="btn btn-success btn-sm w-full sm:w-auto font-bold shadow-sm hover:scale-105"
                         >
                           <Phone className="w-4 h-4" />
                           <span>Call Requester ({r.requesterMobile})</span>
@@ -112,14 +112,14 @@ export default function DonorRequestDetails() {
                 </div>
               ) : resp === 'REJECTED' ? (
                 <div className="rounded-xl bg-red-50 p-4 text-red-700 font-medium flex items-center gap-2">
-                  <X className="w-4 h-4" /> You declined this request. You won't be notified about it again.
+                  <X className="w-4 h-4 shrink-0" /> You declined this request. You won't be notified about it again.
                 </div>
               ) : (
                 <>
                   <p className="text-sm text-slate-600 mb-4">This request matches your blood group. Would you like to respond?</p>
-                  <div className="flex gap-3">
-                    <button onClick={() => respond('accept')} className="btn btn-success"><Check className="w-4 h-4" /> Accept Request</button>
-                    <button onClick={() => respond('reject')} className="btn btn-danger"><X className="w-4 h-4" /> Reject Request</button>
+                  <div className="flex flex-col min-[380px]:flex-row gap-2.5 sm:gap-3">
+                    <button onClick={() => respond('accept')} className="btn btn-success w-full min-[380px]:w-auto"><Check className="w-4 h-4" /> Accept Request</button>
+                    <button onClick={() => respond('reject')} className="btn btn-danger w-full min-[380px]:w-auto"><X className="w-4 h-4" /> Reject Request</button>
                   </div>
                 </>
               )}

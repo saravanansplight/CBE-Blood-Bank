@@ -26,16 +26,16 @@ export default function DonorDashboard() {
     <div className="animate-fade-in">
       {/* Welcome banner */}
       <div className="card overflow-hidden mb-6">
-        <div className="hero-grad hero-grid p-6 text-white">
+        <div className="hero-grad hero-grid p-4 sm:p-6 text-white">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center text-3xl font-extrabold">{d.fullName.charAt(0).toUpperCase()}</div>
-              <div>
-                <h1 className="text-2xl md:text-3xl font-extrabold">Welcome, {d.fullName}</h1>
-                <p className="text-red-100 text-sm">Your donor portal overview</p>
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/20 flex items-center justify-center text-2xl sm:text-3xl font-extrabold shrink-0">{d.fullName.charAt(0).toUpperCase()}</div>
+              <div className="min-w-0">
+                <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold break-words">Welcome, {d.fullName}</h1>
+                <p className="text-red-100 text-xs sm:text-sm">Your donor portal overview</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <BloodChip group={d.bloodGroup} />
               <span className={`badge ${d.isVerified ? 'badge-accepted' : 'badge-pending'}`}>
                 {d.isVerified ? <><Check className="w-3 h-3" /> Verified</> : 'Pending'}
@@ -43,28 +43,28 @@ export default function DonorDashboard() {
             </div>
           </div>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 divide-x divide-slate-100">
-          <div className="p-4 text-center"><div className="text-xs text-slate-400 uppercase">Blood Group</div><div className="font-bold text-slate-800 mt-1">{d.bloodGroup}</div></div>
-          <div className="p-4 text-center">
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
+          <div className="p-3.5 sm:p-4 text-center"><div className="text-xs text-slate-400 uppercase">Blood Group</div><div className="font-bold text-slate-800 mt-1">{d.bloodGroup}</div></div>
+          <div className="p-3.5 sm:p-4 text-center">
             <div className="text-xs text-slate-400 uppercase">Location</div>
-            <div className="font-bold text-slate-800 mt-1 inline-flex items-center gap-1"><MapPin className="w-4 h-4 text-red-500" /> {d.locationName}</div>
+            <div className="font-bold text-slate-800 mt-1 inline-flex items-center gap-1"><MapPin className="w-4 h-4 text-red-500 shrink-0" /> {d.locationName}</div>
           </div>
-          <div className="p-4 text-center col-span-2 md:col-span-1"><div className="text-xs text-slate-400 uppercase">Availability</div><div className="mt-1"><AvailabilityBadge a={d.availabilityStatus} /></div></div>
+          <div className="p-3.5 sm:p-4 text-center"><div className="text-xs text-slate-400 uppercase">Availability</div><div className="mt-1"><AvailabilityBadge a={d.availabilityStatus} /></div></div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Active Blood Requests" value={s.activeRequests} icon={<BloodDropIcon className="w-7 h-7 text-red-600" />} accent="red" to="/donor/active-requests" />
-        <StatCard label="My Matching Requests" value={s.matchingRequests} icon={<Target className="w-7 h-7" />} accent="green" to="/donor/matching-requests" />
-        <StatCard label="Unread Notifications" value={s.unreadCount} icon={<Bell className="w-7 h-7" />} accent="amber" to="/donor/notifications" />
-        <StatCard label="Accepted Requests" value={s.acceptedCount} icon={<CheckCircle2 className="w-7 h-7" />} accent="blue" to="/donor/matching-requests" />
+      <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatCard label="Active Blood Requests" value={s.activeRequests} icon={<BloodDropIcon className="w-6 h-6 sm:w-7 sm:h-7 text-red-600" />} accent="red" to="/donor/active-requests" />
+        <StatCard label="My Matching Requests" value={s.matchingRequests} icon={<Target className="w-6 h-6 sm:w-7 sm:h-7" />} accent="green" to="/donor/matching-requests" />
+        <StatCard label="Unread Notifications" value={s.unreadCount} icon={<Bell className="w-6 h-6 sm:w-7 sm:h-7" />} accent="amber" to="/donor/notifications" />
+        <StatCard label="Accepted Requests" value={s.acceptedCount} icon={<CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" />} accent="blue" to="/donor/matching-requests" />
       </div>
 
-      <div className="card p-6 mb-6">
+      <div className="card p-4 sm:p-6 mb-6">
         <h3 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
           <Zap className="w-4 h-4 text-amber-500" /> Quick Actions
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3">
           <Link to="/donor/active-requests" className="btn btn-outline">
             <BloodDropIcon className="w-4 h-4 text-red-600" />
             <span>Active Requests</span>

@@ -23,11 +23,11 @@ export default function AdminAnalytics() {
         title="Analytics"
         subtitle="Network insights across Coimbatore."
       />
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Donors" value={a.totalDonors} icon={<Users className="w-7 h-7" />} accent="red" />
-        <StatCard label="Available" value={a.availableDonors} icon={<CheckCircle2 className="w-7 h-7" />} accent="green" />
-        <StatCard label="Notifications Sent" value={a.notificationsSent} icon={<Bell className="w-7 h-7" />} accent="amber" />
-        <StatCard label="Responses" value={a.donorResponses.total} icon={<HeartHandshake className="w-7 h-7" />} accent="blue" />
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatCard label="Total Donors" value={a.totalDonors} icon={<Users className="w-6 h-6 sm:w-7 sm:h-7" />} accent="red" />
+        <StatCard label="Available" value={a.availableDonors} icon={<CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" />} accent="green" />
+        <StatCard label="Notifications Sent" value={a.notificationsSent} icon={<Bell className="w-6 h-6 sm:w-7 sm:h-7" />} accent="amber" />
+        <StatCard label="Responses" value={a.donorResponses.total} icon={<HeartHandshake className="w-6 h-6 sm:w-7 sm:h-7" />} accent="blue" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
@@ -65,21 +65,21 @@ export default function AdminAnalytics() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h3 className="font-bold text-slate-800 mb-4">Request Status Breakdown</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             {Object.entries(a.statusCounts).map(([s, n]) => (
-              <div key={s} className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3"><StatusBadge s={s} /><span className="font-bold text-slate-700">{n}</span></div>
+              <div key={s} className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-3 gap-2"><StatusBadge s={s} /><span className="font-bold text-slate-700">{n}</span></div>
             ))}
             {Object.keys(a.statusCounts).length === 0 && <p className="text-slate-400 text-sm">No data.</p>}
           </div>
         </div>
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h3 className="font-bold text-slate-800 mb-4">Donor Responses</h3>
-          <div className="flex gap-6 items-center">
-            <div className="text-center"><div className="text-4xl font-extrabold text-green-600">{a.donorResponses.accepted}</div><div className="text-sm text-slate-500">Accepted</div></div>
-            <div className="text-center"><div className="text-4xl font-extrabold text-red-600">{a.donorResponses.rejected}</div><div className="text-sm text-slate-500">Rejected</div></div>
-            <div className="text-center"><div className="text-4xl font-extrabold text-slate-600">{a.donorResponses.total}</div><div className="text-sm text-slate-500">Total</div></div>
+          <div className="grid grid-cols-3 gap-3 sm:flex sm:gap-6 items-center">
+            <div className="text-center"><div className="text-3xl sm:text-4xl font-extrabold text-green-600">{a.donorResponses.accepted}</div><div className="text-xs sm:text-sm text-slate-500">Accepted</div></div>
+            <div className="text-center"><div className="text-3xl sm:text-4xl font-extrabold text-red-600">{a.donorResponses.rejected}</div><div className="text-xs sm:text-sm text-slate-500">Rejected</div></div>
+            <div className="text-center"><div className="text-3xl sm:text-4xl font-extrabold text-slate-600">{a.donorResponses.total}</div><div className="text-xs sm:text-sm text-slate-500">Total</div></div>
           </div>
         </div>
       </div>

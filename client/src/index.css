@@ -38,17 +38,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 9999px;
     background: linear-gradient(135deg, #ef4444, #b91c1c);
     box-shadow: 0 6px 18px -4px rgba(220, 38, 38, 0.55);
   }
 
+  @media (min-width: 640px) {
+    .drop-logo {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
   .drop-logo svg {
-    width: 1.4rem;
-    height: 1.4rem;
+    width: 1.25rem;
+    height: 1.25rem;
     fill: #fff;
+  }
+
+  @media (min-width: 640px) {
+    .drop-logo svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
   }
 
   /* ---------- Cards ---------- */
@@ -76,13 +90,23 @@
     gap: .5rem;
     font-weight: 600;
     border-radius: .75rem;
-    padding: .65rem 1.25rem;
+    padding: .65rem 1.15rem;
+    min-height: 2.75rem;
     line-height: 1.25;
     transition: all .18s ease;
     cursor: pointer;
     border: none;
     font-size: .925rem;
     white-space: nowrap;
+  }
+
+  @media (max-width: 380px) {
+    .btn {
+      white-space: normal;
+      text-align: center;
+      padding: .6rem .95rem;
+      font-size: .875rem;
+    }
   }
 
   .btn:active {
@@ -140,7 +164,8 @@
   }
 
   .btn-sm {
-    padding: .4rem .85rem;
+    padding: .45rem .85rem;
+    min-height: 2.375rem;
     font-size: .82rem;
     border-radius: .55rem;
   }
@@ -150,11 +175,12 @@
     display: inline-flex;
     align-items: center;
     gap: .3rem;
-    padding: .2rem .6rem;
+    padding: .22rem .6rem;
     border-radius: 9999px;
     font-size: .72rem;
     font-weight: 700;
     letter-spacing: .02em;
+    max-width: 100%;
   }
 
   .badge-critical {
@@ -243,6 +269,7 @@
     font-size: 1rem;
     letter-spacing: .02em;
     box-shadow: 0 4px 12px -3px rgba(220, 38, 38, .5);
+    flex-shrink: 0;
   }
 
   .bg-chip-sm {
@@ -265,13 +292,26 @@
   .select,
   .textarea {
     width: 100%;
-    padding: .7rem .85rem;
+    padding: .68rem .85rem;
+    min-height: 2.75rem;
     border: 1.5px solid #e2e8f0;
     border-radius: .7rem;
     background: #fff;
-    font-size: .92rem;
+    font-size: 1rem;
     transition: all .15s ease;
     color: #0f172a;
+  }
+
+  @media (min-width: 640px) {
+    .input,
+    .select,
+    .textarea {
+      font-size: .92rem;
+    }
+  }
+
+  .textarea {
+    min-height: 5.5rem;
   }
 
   .input:focus,
@@ -289,6 +329,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: .75rem;
     text-decoration: none;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -299,15 +340,24 @@
   }
 
   .stat-card .stat-icon-box {
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .875rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.65rem;
+    font-size: 1.45rem;
     flex-shrink: 0;
     transition: transform 0.2s ease;
+  }
+
+  @media (min-width: 640px) {
+    .stat-card .stat-icon-box {
+      width: 3.25rem;
+      height: 3.25rem;
+      border-radius: 1rem;
+      font-size: 1.65rem;
+    }
   }
 
   .stat-card:hover .stat-icon-box {
@@ -323,13 +373,20 @@
 
   .nav-link {
     position: relative;
-    padding: .5rem .9rem;
+    padding: .55rem .85rem;
     border-radius: .6rem;
     font-weight: 600;
-    font-size: .9rem;
+    font-size: .875rem;
     color: #475569;
     transition: all .15s;
     white-space: nowrap;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .nav-link {
+      padding: .5rem .65rem;
+      font-size: .82rem;
+    }
   }
 
   .nav-link:hover {
@@ -344,14 +401,19 @@
 
   .bell-btn {
     position: relative;
+    min-width: 2.625rem;
+    min-height: 2.625rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .bell-dot {
     position: absolute;
-    top: -4px;
-    right: -4px;
-    min-width: 1.25rem;
-    height: 1.25rem;
+    top: 2px;
+    right: 2px;
+    min-width: 1.2rem;
+    height: 1.2rem;
     padding: 0 .3rem;
     background: #dc2626;
     color: #fff;
@@ -387,6 +449,7 @@
     gap: .6rem;
     align-items: flex-start;
     font-size: .9rem;
+    word-break: break-word;
   }
 
   .toast.success {
@@ -417,7 +480,7 @@
 
   .tbl {
     width: 100%;
-    min-width: 600px;
+    min-width: 680px;
     border-collapse: collapse;
   }
 
@@ -451,7 +514,6 @@
 }
 
 @keyframes pulse-dot {
-
   0%,
   100% {
     transform: scale(1)
@@ -480,13 +542,29 @@
 
 #toast-root {
   position: fixed;
-  top: 1rem;
-  right: 1rem;
+  top: .75rem;
+  right: .75rem;
+  left: .75rem;
   z-index: 9999;
   display: flex;
   flex-direction: column;
   gap: .5rem;
   max-width: 22rem;
+  margin-left: auto;
+  pointer-events: none;
+}
+
+#toast-root > * {
+  pointer-events: auto;
+}
+
+@media (min-width: 640px) {
+  #toast-root {
+    top: 1rem;
+    right: 1rem;
+    left: auto;
+    width: 22rem;
+  }
 }
 
 ::-webkit-scrollbar {
@@ -503,144 +581,8 @@
   background: #fca5a5;
 }
 
-/* ============================================================
-   CBE BloodConnect - Responsiveness Overrides for Tiny Devices
-   ============================================================ */
-
-/* Standard Mobile & Tablet Adjustments */
 @media (max-width: 640px) {
   .hero-grid {
     background-size: 16px 16px, 100% 100% !important;
-  }
-}
-
-/* Phones and Narrow Devices (< 480px) */
-@media (max-width: 480px) {
-
-  /* Scale down card and form paddings to prevent squeezing text */
-  .p-14,
-  .p-10 {
-    padding: 1.5rem !important;
-  }
-
-  .p-8,
-  .md\:p-8 {
-    padding: 1.25rem !important;
-  }
-
-  .p-7 {
-    padding: 1.1rem !important;
-  }
-
-  .p-6,
-  .md\:p-6 {
-    padding: 1rem !important;
-  }
-
-  .p-5 {
-    padding: 0.85rem !important;
-  }
-
-  /* Force grid columns to collapse to a single column on narrow screens */
-  .grid-cols-2,
-  .grid-cols-3,
-  .grid-cols-4 {
-    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
-  }
-
-  /* Allow button text to wrap instead of forcing horizontal overflow */
-  .btn {
-    white-space: normal !important;
-    text-align: center;
-    padding: 0.55rem 1rem;
-    font-size: 0.85rem;
-  }
-
-  /* Form elements scaling */
-  .input,
-  .select,
-  .textarea {
-    font-size: 0.85rem;
-    padding: 0.6rem 0.75rem;
-  }
-}
-
-/* Micro Devices & Button Phones (< 360px) */
-@media (max-width: 360px) {
-
-  /* Scale down header logo text instead of hiding it */
-  .logo-text div:first-child {
-    font-size: 0.8rem !important;
-  }
-
-  .db-badge-text {
-    display: none !important;
-  }
-
-  /* Maximize space for header icons */
-  .topnav {
-    padding-left: 0.25rem !important;
-    padding-right: 0.25rem !important;
-  }
-
-  .topnav>div {
-    gap: 0.35rem !important;
-    padding-left: 0.25rem !important;
-    padding-right: 0.25rem !important;
-  }
-
-  /* Shrink drop logo size */
-  .drop-logo {
-    width: 2.1rem;
-    height: 2.1rem;
-  }
-
-  .drop-logo svg {
-    width: 1.1rem;
-    height: 1.1rem;
-  }
-
-  /* Micro card padding */
-  .p-5,
-  .p-6,
-  .card {
-    padding: 0.75rem !important;
-  }
-
-  /* Keep typography sizes in ratio */
-  h1 {
-    font-size: 1.75rem !important;
-  }
-
-  h2 {
-    font-size: 1.4rem !important;
-  }
-
-  h3 {
-    font-size: 1.15rem !important;
-  }
-
-  .text-4xl {
-    font-size: 1.75rem !important;
-  }
-
-  .text-3xl {
-    font-size: 1.4rem !important;
-  }
-
-  .text-2xl {
-    font-size: 1.2rem !important;
-  }
-
-  /* Scale down custom blood chips and badges */
-  .bg-chip {
-    min-width: 2.2rem;
-    height: 1.9rem;
-    font-size: 0.85rem;
-  }
-
-  .badge {
-    padding: 0.15rem 0.45rem;
-    font-size: 0.65rem;
   }
 }
