@@ -1,6 +1,8 @@
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
+import { useAuth } from './context/AuthContext'
 
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -27,9 +29,40 @@ import AdminRequests from './pages/admin/Requests'
 import AdminLocations from './pages/admin/Locations'
 import AdminAnalytics from './pages/admin/Analytics'
 
+const AUTH_ENTRY_ROUTES = new Set(['/login', '/donor-register', '/requester-register'])
+
+function HomeBackBridge() {
+  const { user } = useAuth()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const prevPathRef = useRef(null)
+
+  useEffect(() => {
+    const curr = location.pathname
+    const prev = prevPathRef.current
+    prevPathRef.current = curr
+
+    // Ensure the browser's top-left Back button from unauthenticated auth screens returns to Home ('/')
+    // instead of looping through protected redirects or getting stuck on direct/post-logout visits.
+    if (user || !AUTH_ENTRY_ROUTES.has(curr)) return
+    if (prev === '/' || location.state?.__homeAnchored) return
+    if (prev && AUTH_ENTRY_ROUTES.has(prev)) return
+
+    if (window.location.pathname === curr) {
+      const currentState = window.history.state || { usr: null, key: 'home-anchor', idx: 0 }
+      window.history.replaceState({ ...currentState, usr: { __homeAnchored: true } }, '', '/')
+      navigate(curr + location.search, { state: { __homeAnchored: true } })
+    }
+  }, [location.pathname, location.search, location.state, user, navigate])
+
+  return null
+}
+
 export default function App() {
   return (
-    <Routes>
+    <>
+      <HomeBackBridge />
+      <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/donor-register" element={<DonorRegister />} />
@@ -74,6 +107,7 @@ export default function App() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </>
   )
 }

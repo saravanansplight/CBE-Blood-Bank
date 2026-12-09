@@ -60,7 +60,7 @@ export default function Navbar() {
     return () => { active = false; clearInterval(t) }
   }, [role, location.pathname])
 
-  const doLogout = () => { logout(); navigate('/login') }
+  const doLogout = () => { logout(); navigate('/login', { replace: true }) }
   const notifPath = role === 'requester' ? '/requester/notifications' : '/donor/notifications'
   const profilePath = role === 'donor' ? '/donor/profile' : role === 'requester' ? '/requester/profile' : '/admin/dashboard'
 

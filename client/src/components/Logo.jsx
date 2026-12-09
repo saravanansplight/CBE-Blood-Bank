@@ -5,11 +5,10 @@ export default function Logo({ to = '/', variant = 'default' }) {
   return (
     <Link to={to} className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap group min-w-0">
       <span
-        className={`drop-logo shrink-0 group-hover:scale-105 transition-transform ${
-          light ? '!bg-white !shadow-md' : ''
-        }`}
+        className="drop-logo shrink-0 group-hover:scale-105 transition-transform"
+        style={light ? { background: '#ffffff', boxShadow: '0 6px 18px -4px rgba(0, 0, 0, 0.25)' } : undefined}
       >
-        <svg viewBox="0 0 24 24" className={light ? '!fill-red-600' : ''}>
+        <svg viewBox="0 0 24 24" style={light ? { fill: '#dc2626' } : undefined}>
           <path d="M12 2s6 7.5 6 12a6 6 0 0 1-12 0c0-4.5 6-12 6-12z" />
         </svg>
       </span>

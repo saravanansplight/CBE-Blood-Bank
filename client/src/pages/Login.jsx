@@ -28,7 +28,7 @@ export default function Login() {
       })
       login({ token: data.token, role: data.role, fullName: data.fullName })
       showToast('Login successful! Redirecting...', 'success')
-      setTimeout(() => navigate(portalHome(data.role)), 700)
+      setTimeout(() => navigate(portalHome(data.role), { replace: true }), 700)
     } catch (err) {
       showToast(err.message, 'error'); setBusy(false)
     }
@@ -41,17 +41,7 @@ export default function Login() {
   return (
     <div className="min-h-screen flex">
       <div className="hidden lg:flex lg:w-1/2 hero-grad hero-grid text-white p-12 flex-col justify-between">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white flex items-center justify-center transition-all shrink-0"
-            aria-label="Back to home"
-            title="Back to home"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <Logo variant="light" />
-        </div>
+        <Logo variant="light" />
         <div>
           <h1 className="text-4xl font-extrabold leading-tight mb-4">Every second counts.<br />Every donor matters.</h1>
           <p className="text-red-100 max-w-md">Login to your portal — whether you donate blood, request it, or manage the network. Together we keep Coimbatore ready to respond.</p>
@@ -63,19 +53,10 @@ export default function Login() {
         <p className="text-red-200 text-sm">© 2026 CBE BloodConnect</p>
       </div>
 
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-6 bg-slate-50 relative">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-6 bg-slate-50">
         <div className="w-full max-w-md">
-          <div className="lg:hidden flex items-center justify-between gap-2 mb-6 sm:mb-8">
-            <Link
-              to="/"
-              className="w-9 h-9 rounded-full bg-white border border-slate-200 shadow-sm text-slate-600 hover:text-red-600 hover:border-red-200 flex items-center justify-center transition-colors shrink-0"
-              aria-label="Back to home"
-              title="Back to home"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
+          <div className="lg:hidden flex items-center gap-2 mb-6 sm:mb-8 justify-center">
             <Logo />
-            <span className="w-9 shrink-0" aria-hidden="true" />
           </div>
           <div className="card p-5 sm:p-8 animate-fade-in">
             <h2 className="text-xl sm:text-2xl font-extrabold text-slate-800 mb-1">Welcome Back</h2>

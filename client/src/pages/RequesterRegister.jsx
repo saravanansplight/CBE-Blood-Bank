@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowLeft } from 'lucide-react'
 import api from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -24,7 +23,7 @@ export default function RequesterRegister() {
       const data = await api('/auth/register/requester', { method: 'POST', auth: false, body: form })
       login({ token: data.token, role: 'requester', fullName: data.fullName })
       showToast('Registration successful! Welcome aboard.', 'success')
-      setTimeout(() => navigate('/requester/dashboard'), 900)
+      setTimeout(() => navigate('/requester/dashboard', { replace: true }), 900)
     } catch (err) {
       showToast(err.message, 'error'); setBusy(false)
     }
@@ -34,17 +33,7 @@ export default function RequesterRegister() {
     <div className="bg-slate-50 min-h-screen">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-            <Link
-              to="/"
-              className="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-slate-600 flex items-center justify-center transition-colors shrink-0"
-              aria-label="Back to home"
-              title="Back to home"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <Logo />
-          </div>
+          <Logo />
           <Link to="/login" className="btn btn-outline btn-sm">Login</Link>
         </div>
       </header>
