@@ -20,24 +20,34 @@ const { timeAgo } = require('../utils/helpers');
 router.get('/dashboard', auth, authorize('admin'), async (req, res) => {
   try {
     const [
-      totalDonors, totalActiveRequests,
+      totalDonors, activeDonors, totalActiveRequests,
       normalRequests, urgentRequests, criticalRequests,
-      totalResponses, totalRequesters,
+      totalResponses, totalRequesters, requesters,
     ] = await Promise.all([
       Donor.countDocuments({}),
+      Donor.countDocuments({ isActive: true }),
       BloodRequest.countDocuments({ status: { $in: ACTIVE_STATUSES } }),
       BloodRequest.countDocuments({ status: { $in: ACTIVE_STATUSES }, urgency: 'Normal' }),
       BloodRequest.countDocuments({ status: { $in: ACTIVE_STATUSES }, urgency: 'Urgent' }),
       BloodRequest.countDocuments({ status: { $in: ACTIVE_STATUSES }, urgency: 'Critical' }),
       DonorMatch.countDocuments({ responseStatus: { $in: ['ACCEPTED', 'REJECTED'] } }),
       Requester.countDocuments({}),
+      Requester.find().select('userId').lean(),
     ]);
+
+    const reqUserIds = requesters.map((r) => r.userId).filter(Boolean);
+    const reqUsers = reqUserIds.length
+      ? await User.find({ _id: { $in: reqUserIds } }).select('isActive').lean()
+      : [];
+    const reqUserActiveMap = new Map(reqUsers.map((u) => [String(u._id), u.isActive !== false]));
+    const activeRequesters = requesters.filter((r) => reqUserActiveMap.get(String(r.userId)) !== false).length;
+    const activeUsers = activeDonors + activeRequesters;
 
     return res.json({
       stats: {
-        totalDonors, totalActiveRequests,
+        totalDonors, activeDonors, totalActiveRequests,
         normalRequests, urgentRequests, criticalRequests,
-        totalResponses, totalRequesters,
+        totalResponses, totalRequesters, activeRequesters, activeUsers,
       },
     });
   } catch (err) {
@@ -91,23 +101,94 @@ router.patch('/donors/:id/activate', auth, authorize('admin'), async (req, res) 
   } catch (err) { return res.status(500).json({ message: 'Something went wrong.' }); }
 });
 
+// ---------- REQUESTER MANAGEMENT ----------
+router.get('/requesters', auth, authorize('admin'), async (req, res) => {
+  try {
+    const requesters = await Requester.find().sort({ createdAt: -1 }).lean();
+    const userIds = requesters.map((r) => r.userId).filter(Boolean);
+    const requesterIds = requesters.map((r) => r._id);
+
+    const [users, reqCounts] = await Promise.all([
+      userIds.length ? User.find({ _id: { $in: userIds } }).select('isActive').lean() : [],
+      requesterIds.length
+        ? BloodRequest.aggregate([
+            { $match: { requesterId: { $in: requesterIds } } },
+            { $group: { _id: '$requesterId', count: { $sum: 1 } } },
+          ])
+        : [],
+    ]);
+
+    const userMap = new Map(users.map((u) => [String(u._id), u.isActive !== false]));
+    const countMap = new Map(reqCounts.map((c) => [String(c._id), c.count]));
+
+    const data = requesters.map((r) => ({
+      _id: r._id,
+      fullName: r.fullName,
+      username: r.username,
+      email: r.email,
+      mobile: r.mobile,
+      isActive: userMap.get(String(r.userId)) !== false,
+      requestCount: countMap.get(String(r._id)) || 0,
+      createdAt: r.createdAt,
+    }));
+    return res.json({ requesters: data });
+  } catch (err) {
+    return res.status(500).json({ message: 'Something went wrong.' });
+  }
+});
+
 // ---------- REQUEST MANAGEMENT ----------
 router.get('/requests', auth, authorize('admin'), async (req, res) => {
   try {
     const requests = await BloodRequest.find().sort({ createdAt: -1 }).lean();
-    const data = requests.map((r) => ({
-      _id: r._id,
-      requestId: r.requestId,
-      requesterName: r.requesterName,
-      bloodGroup: r.bloodGroup,
-      unitsRequired: r.unitsRequired,
-      hospitalName: r.hospitalName,
-      locationName: r.locationName,
-      urgency: r.urgency,
-      status: r.status,
-      createdAt: r.createdAt,
-      createdAgo: timeAgo(r.createdAt),
-    }));
+    const requesterIds = [...new Set(requests.map((r) => String(r.requesterId)).filter(Boolean))];
+    const requestIds = requests.map((r) => r._id);
+
+    const [requesters, matchStats] = await Promise.all([
+      requesterIds.length ? Requester.find({ _id: { $in: requesterIds } }).select('mobile email').lean() : [],
+      requestIds.length
+        ? DonorMatch.aggregate([
+            { $match: { bloodRequestId: { $in: requestIds } } },
+            {
+              $group: {
+                _id: '$bloodRequestId',
+                matchedCount: { $sum: 1 },
+                responseCount: {
+                  $sum: { $cond: [{ $in: ['$responseStatus', ['ACCEPTED', 'REJECTED']] }, 1, 0] },
+                },
+                acceptedCount: {
+                  $sum: { $cond: [{ $eq: ['$responseStatus', 'ACCEPTED'] }, 1, 0] },
+                },
+              },
+            },
+          ])
+        : [],
+    ]);
+
+    const requesterMap = new Map(requesters.map((rq) => [String(rq._id), rq]));
+    const matchMap = new Map(matchStats.map((m) => [String(m._id), m]));
+
+    const data = requests.map((r) => {
+      const rq = requesterMap.get(String(r.requesterId));
+      const ms = matchMap.get(String(r._id));
+      return {
+        _id: r._id,
+        requestId: r.requestId,
+        requesterName: r.requesterName,
+        requesterMobile: rq?.mobile || '',
+        bloodGroup: r.bloodGroup,
+        unitsRequired: r.unitsRequired,
+        hospitalName: r.hospitalName,
+        locationName: r.locationName,
+        urgency: r.urgency,
+        status: r.status,
+        matchedCount: ms?.matchedCount || 0,
+        responseCount: ms?.responseCount || 0,
+        acceptedCount: ms?.acceptedCount || 0,
+        createdAt: r.createdAt,
+        createdAgo: timeAgo(r.createdAt),
+      };
+    });
     return res.json({ requests: data });
   } catch (err) { return res.status(500).json({ message: 'Something went wrong.' }); }
 });
@@ -116,21 +197,35 @@ router.get('/requests/:id', auth, authorize('admin'), async (req, res) => {
   try {
     const r = await BloodRequest.findById(req.params.id);
     if (!r) return res.status(404).json({ message: 'Request not found.' });
-    const matches = await DonorMatch.find({ bloodRequestId: r._id }).sort({ distanceKm: 1 }).lean();
-    const history = await RequestStatusHistory.find({ requestId: r.requestId }).sort({ createdAt: 1 }).lean();
+    const [requester, matches, history] = await Promise.all([
+      Requester.findById(r.requesterId).select('mobile email').lean(),
+      DonorMatch.find({ bloodRequestId: r._id }).sort({ distanceKm: 1 }).lean(),
+      RequestStatusHistory.find({ requestId: r.requestId }).sort({ createdAt: 1 }).lean(),
+    ]);
+    const donorIds = matches.map((m) => m.donorId).filter(Boolean);
+    const donors = donorIds.length ? await Donor.find({ _id: { $in: donorIds } }).select('mobile locationName').lean() : [];
+    const donorMap = new Map(donors.map((d) => [String(d._id), d]));
+
     return res.json({
       request: {
         ...r.toObject(),
+        requesterMobile: requester?.mobile || '',
+        requesterEmail: requester?.email || '',
         createdAgo: timeAgo(r.createdAt),
       },
-      matches: matches.map((m) => ({
-        donorName: m.donorName,
-        bloodGroup: m.bloodGroup,
-        distanceKm: m.distanceKm,
-        matchScore: m.matchScore,
-        responseStatus: m.responseStatus,
-        respondedAgo: timeAgo(m.respondedAt),
-      })),
+      matches: matches.map((m) => {
+        const d = donorMap.get(String(m.donorId));
+        return {
+          donorName: m.donorName,
+          donorMobile: d?.mobile || '',
+          donorLocation: d?.locationName || '',
+          bloodGroup: m.bloodGroup,
+          distanceKm: m.distanceKm,
+          matchScore: m.matchScore,
+          responseStatus: m.responseStatus,
+          respondedAgo: timeAgo(m.respondedAt),
+        };
+      }),
       history: history.map((h) => ({ status: h.status, note: h.note, changedBy: h.changedBy, when: timeAgo(h.createdAt) })),
     });
   } catch (err) { return res.status(500).json({ message: 'Something went wrong.' }); }

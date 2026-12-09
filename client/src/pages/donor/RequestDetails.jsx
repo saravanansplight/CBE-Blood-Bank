@@ -34,9 +34,14 @@ export default function DonorRequestDetails() {
   const match = r.isMatching
   const resp = r.myResponse
 
+  const goBack = () => {
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/donor/active-requests')
+  }
+
   return (
     <div className="max-w-6xl mx-auto animate-fade-in">
-      <button onClick={() => navigate(-1)} className="text-sm text-slate-500 hover:text-red-600 mb-4 inline-flex items-center gap-1.5">
+      <button onClick={goBack} className="text-sm text-slate-500 hover:text-red-600 mb-4 inline-flex items-center gap-1.5">
         <ArrowLeft className="w-4 h-4" /> Back
       </button>
       <div className="grid lg:grid-cols-3 gap-6">
