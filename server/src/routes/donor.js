@@ -7,6 +7,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 
 const Donor = require('../models/Donor');
+const Requester = require('../models/Requester');
 const BloodRequest = require('../models/BloodRequest');
 const DonorMatch = require('../models/DonorMatch');
 const Notification = require('../models/Notification');
@@ -21,21 +22,79 @@ async function getDonor(req) {
   return Donor.findOne({ userId: req.user._id });
 }
 
-// ---------- DONOR DASHBOARD ----------
+// ---------- DONOR DASHBOARD (scoped strictly to this donor's blood group) ----------
 router.get('/dashboard', auth, authorize('donor'), async (req, res) => {
   try {
     const donor = await getDonor(req);
     if (!donor) return res.status(404).json({ message: 'Donor profile not found.' });
 
-    const [activeRequests, matchingRequests, unreadCount, acceptedCount] = await Promise.all([
-      BloodRequest.countDocuments({ status: { $in: ACTIVE_STATUSES } }),
-      BloodRequest.countDocuments({
+    const [activeMatchingDocs, unreadCount, acceptedMatches] = await Promise.all([
+      BloodRequest.find({
         bloodGroup: donor.bloodGroup,
         status: { $in: ACTIVE_STATUSES },
-      }),
+      }).sort({ urgency: -1, createdAt: -1 }).lean(),
       Notification.countDocuments({ donorId: donor._id, isRead: false }),
-      DonorMatch.countDocuments({ donorId: donor._id, responseStatus: 'ACCEPTED' }),
+      DonorMatch.find({ donorId: donor._id, responseStatus: 'ACCEPTED' }).sort({ respondedAt: -1, createdAt: -1 }).lean(),
     ]);
+
+    const acceptedReqIds = acceptedMatches.map((m) => m.bloodRequestId).filter(Boolean);
+    const acceptedReqDocs = acceptedReqIds.length
+      ? await BloodRequest.find({ _id: { $in: acceptedReqIds } }).lean()
+      : [];
+    const reqMap = new Map(acceptedReqDocs.map((r) => [String(r._id), r]));
+
+    const requesterIds = [...new Set(acceptedReqDocs.map((r) => String(r.requesterId)).filter(Boolean))];
+    const requesterDocs = requesterIds.length
+      ? await Requester.find({ _id: { $in: requesterIds } }).select('mobile email fullName').lean()
+      : [];
+    const requesterMap = new Map(requesterDocs.map((rq) => [String(rq._id), rq]));
+
+    const myMatches = activeMatchingDocs.length
+      ? await DonorMatch.find({ donorId: donor._id, bloodRequestId: { $in: activeMatchingDocs.map((r) => r._id) } }).lean()
+      : [];
+    const activeMatchMap = new Map(myMatches.map((m) => [String(m.bloodRequestId), m]));
+
+    const matchingList = activeMatchingDocs.slice(0, 5).map((r) => ({
+      _id: r._id,
+      requestId: r.requestId,
+      bloodGroup: r.bloodGroup,
+      unitsRequired: r.unitsRequired,
+      hospitalName: r.hospitalName,
+      locationName: r.locationName,
+      urgency: r.urgency,
+      status: r.status,
+      createdAgo: timeAgo(r.createdAt),
+      distance: formatDistance(haversineKm(donor.latitude, donor.longitude, r.latitude, r.longitude)),
+      isMatching: true,
+      myResponse: activeMatchMap.get(String(r._id))?.responseStatus || 'PENDING',
+    }));
+
+    const acceptedList = acceptedMatches
+      .map((m) => {
+        const r = reqMap.get(String(m.bloodRequestId));
+        if (!r) return null;
+        const rq = requesterMap.get(String(r.requesterId));
+        return {
+          _id: r._id,
+          requestId: r.requestId,
+          bloodGroup: r.bloodGroup,
+          unitsRequired: r.unitsRequired,
+          hospitalName: r.hospitalName,
+          locationName: r.locationName,
+          urgency: r.urgency,
+          status: r.status,
+          requesterName: rq?.fullName || r.requesterName,
+          requesterMobile: rq?.mobile || '',
+          createdAgo: timeAgo(r.createdAt),
+          respondedAgo: timeAgo(m.respondedAt || m.updatedAt),
+          distance: r.latitude != null ? formatDistance(haversineKm(donor.latitude, donor.longitude, r.latitude, r.longitude)) : null,
+          isMatching: true,
+          myResponse: 'ACCEPTED',
+        };
+      })
+      .filter(Boolean);
+
+    const fulfilledAcceptedCount = acceptedList.filter((item) => item.status === 'FULFILLED').length;
 
     return res.json({
       donor: {
@@ -53,7 +112,15 @@ router.get('/dashboard', auth, authorize('donor'), async (req, res) => {
         isVerified: donor.isVerified,
         createdAt: donor.createdAt,
       },
-      stats: { activeRequests, matchingRequests, unreadCount, acceptedCount },
+      stats: {
+        activeRequests: activeMatchingDocs.length,
+        matchingRequests: activeMatchingDocs.length,
+        unreadCount,
+        acceptedCount: acceptedList.length,
+        fulfilledAcceptedCount,
+      },
+      matchingList,
+      acceptedList: acceptedList.slice(0, 5),
     });
   } catch (err) {
     console.error(err);
@@ -161,18 +228,21 @@ router.put('/password', auth, authorize('donor'), async (req, res) => {
   }
 });
 
-// ---------- MY MATCHING REQUESTS (exact blood group + active) ----------
+// ---------- MY MATCHING & ACCEPTED REQUESTS (strictly donor's blood group + accepted) ----------
 router.get('/matching', auth, authorize('donor'), async (req, res) => {
   try {
     const donor = await getDonor(req);
     if (!donor) return res.status(404).json({ message: 'Donor profile not found.' });
 
-    const requests = await BloodRequest.find({
-      bloodGroup: donor.bloodGroup,
-      status: { $in: ACTIVE_STATUSES },
-    }).sort({ urgency: -1, createdAt: -1 }).lean();
+    const [requests, myMatches, acceptedMatches] = await Promise.all([
+      BloodRequest.find({
+        bloodGroup: donor.bloodGroup,
+        status: { $in: ACTIVE_STATUSES },
+      }).sort({ urgency: -1, createdAt: -1 }).lean(),
+      DonorMatch.find({ donorId: donor._id }).lean(),
+      DonorMatch.find({ donorId: donor._id, responseStatus: 'ACCEPTED' }).sort({ respondedAt: -1, createdAt: -1 }).lean(),
+    ]);
 
-    const myMatches = await DonorMatch.find({ donorId: donor._id });
     const matchMap = {};
     myMatches.forEach((m) => (matchMap[m.bloodRequestId?.toString()] = m));
 
@@ -192,11 +262,58 @@ router.get('/matching', auth, authorize('donor'), async (req, res) => {
         createdAt: r.createdAt,
         createdAgo: timeAgo(r.createdAt),
         distance: formatDistance(haversineKm(donor.latitude, donor.longitude, r.latitude, r.longitude)),
+        isMatching: true,
         myResponse: m ? m.responseStatus : 'PENDING',
       };
     });
 
-    return res.json({ total: data.length, requests: data, bloodGroup: donor.bloodGroup });
+    const acceptedReqIds = acceptedMatches.map((m) => m.bloodRequestId).filter(Boolean);
+    const acceptedReqDocs = acceptedReqIds.length
+      ? await BloodRequest.find({ _id: { $in: acceptedReqIds } }).lean()
+      : [];
+    const acceptedReqMap = new Map(acceptedReqDocs.map((r) => [String(r._id), r]));
+
+    const requesterIds = [...new Set(acceptedReqDocs.map((r) => String(r.requesterId)).filter(Boolean))];
+    const requesterDocs = requesterIds.length
+      ? await Requester.find({ _id: { $in: requesterIds } }).select('mobile email fullName').lean()
+      : [];
+    const requesterMap = new Map(requesterDocs.map((rq) => [String(rq._id), rq]));
+
+    const acceptedRequests = acceptedMatches
+      .map((m) => {
+        const r = acceptedReqMap.get(String(m.bloodRequestId));
+        if (!r) return null;
+        const rq = requesterMap.get(String(r.requesterId));
+        return {
+          _id: r._id,
+          requestId: r.requestId,
+          bloodGroup: r.bloodGroup,
+          unitsRequired: r.unitsRequired,
+          hospitalName: r.hospitalName,
+          locationName: r.locationName,
+          urgency: r.urgency,
+          status: r.status,
+          requesterName: rq?.fullName || r.requesterName,
+          requesterMobile: rq?.mobile || '',
+          requiredDate: r.requiredDate,
+          requiredTime: r.requiredTime,
+          createdAt: r.createdAt,
+          createdAgo: timeAgo(r.createdAt),
+          respondedAgo: timeAgo(m.respondedAt || m.updatedAt),
+          distance: r.latitude != null ? formatDistance(haversineKm(donor.latitude, donor.longitude, r.latitude, r.longitude)) : null,
+          isMatching: true,
+          myResponse: 'ACCEPTED',
+        };
+      })
+      .filter(Boolean);
+
+    return res.json({
+      total: data.length,
+      requests: data,
+      acceptedCount: acceptedRequests.length,
+      acceptedRequests,
+      bloodGroup: donor.bloodGroup,
+    });
   } catch (err) {
     return res.status(500).json({ message: 'Something went wrong.' });
   }

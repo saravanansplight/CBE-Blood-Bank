@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Ruler, Clock, Check, X, Inbox, ArrowRight } from 'lucide-react'
+import { MapPin, Ruler, Clock, Check, X, Inbox, ArrowRight, Phone, User } from 'lucide-react'
 import { urgencyClass, statusClass, availabilityClass } from '../utils/helpers'
 
 export function BloodDropIcon({ className = 'w-5 h-5', fill = 'currentColor' }) {
@@ -135,14 +135,24 @@ export function RequestCard({ r, basePath }) {
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap mb-1">
             <span className="font-mono text-xs text-slate-400">{r.requestId}</span>
-            {matchBadge}{respBadge}
+            {matchBadge}{respBadge}{r.myResponse === 'ACCEPTED' && r.status && <StatusBadge s={r.status} />}
           </div>
           <div className="font-bold text-slate-800 break-words">{r.hospitalName || 'Hospital'}</div>
           <div className="text-xs sm:text-sm text-slate-500 flex flex-wrap gap-x-3 sm:gap-x-4 gap-y-1 mt-0.5">
+            {r.requesterName && (
+              <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
+                <User className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.requesterName}
+              </span>
+            )}
+            {r.requesterMobile && (
+              <a href={`tel:${r.requesterMobile}`} className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-red-600 hover:underline">
+                <Phone className="w-3.5 h-3.5 shrink-0" /> {r.requesterMobile}
+              </a>
+            )}
             <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.locationName}</span>
             <span className="inline-flex items-center gap-1"><BloodDropIcon className="w-3.5 h-3.5 text-red-600 shrink-0" /> {r.unitsRequired} unit{r.unitsRequired === 1 ? '' : 's'}</span>
             {r.distance && <span className="inline-flex items-center gap-1"><Ruler className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.distance}</span>}
-            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.createdAgo}</span>
+            <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" /> {r.respondedAgo || r.createdAgo}</span>
           </div>
         </div>
       </div>

@@ -23,7 +23,7 @@ export default function DonorNotifications() {
 
   const open = async (notif) => {
     try { await api(`/notifications/${notif._id}/read`, { method: 'PATCH' }) } catch (_) {}
-    navigate('/donor/matching-requests')
+    navigate(notif.notificationType === 'STATUS_UPDATE' ? '/donor/matching-requests?filter=accepted' : '/donor/matching-requests')
   }
 
   const markAll = async () => {
