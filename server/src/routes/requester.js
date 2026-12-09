@@ -271,6 +271,46 @@ router.get('/requests/:id', auth, authorize('requester'), async (req, res) => {
   }
 });
 
+// ---------- FULFILL ----------
+router.patch('/requests/:id/fulfill', auth, authorize('requester'), async (req, res) => {
+  try {
+    const requester = await getRequester(req);
+    const r = await BloodRequest.findOne({ _id: req.params.id, requesterId: requester._id });
+    if (!r) return res.status(404).json({ message: 'Request not found.' });
+    if (!ACTIVE_STATUSES.includes(r.status) && r.status !== 'NO_RESPONSE') {
+      return res.status(400).json({ message: `Cannot mark request as fulfilled when status is ${r.status}.` });
+    }
+    r.status = 'FULFILLED';
+    await r.save();
+    await RequestStatusHistory.create({
+      requestId: r.requestId,
+      status: 'FULFILLED',
+      note: `Request fulfilled — confirmed by requester ${requester.fullName}.`,
+      changedBy: requester.username,
+    });
+
+    const acceptedMatches = await DonorMatch.find({ bloodRequestId: r._id, responseStatus: 'ACCEPTED' }).lean();
+    if (acceptedMatches.length) {
+      await Notification.insertMany(
+        acceptedMatches.map((m) => ({
+          donorId: m.donorId,
+          recipientRole: 'donor',
+          requestId: r.requestId,
+          bloodRequestId: r._id,
+          title: `Request ${r.requestId} Fulfilled`,
+          message: `Thank you! The ${r.bloodGroup} request for ${r.hospitalName} was marked FULFILLED by ${requester.fullName}.`,
+          notificationType: 'STATUS_UPDATE',
+          urgency: r.urgency,
+        }))
+      );
+    }
+
+    return res.json({ message: 'Request marked as fulfilled!', status: 'FULFILLED' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Something went wrong.' });
+  }
+});
+
 // ---------- CANCEL ----------
 router.patch('/requests/:id/cancel', auth, authorize('requester'), async (req, res) => {
   try {

@@ -18,6 +18,12 @@ export default function RequesterRequestDetails() {
   const load = () => api(`/requesters/requests/${id}`).then(setR).catch((e) => setError(e.message))
   useEffect(() => { load() }, [id])
 
+  const fulfill = async () => {
+    if (!confirm('Mark this blood request as fulfilled? Donors and home status notifications will update.')) return
+    try { await api(`/requesters/requests/${id}/fulfill`, { method: 'PATCH' }); showToast('Request marked as fulfilled!', 'success'); load() }
+    catch (e) { showToast(e.message, 'error') }
+  }
+
   const cancel = async () => {
     if (!confirm('Cancel this blood request? Matching donors will be informed.')) return
     try { await api(`/requesters/requests/${id}/cancel`, { method: 'PATCH' }); showToast('Request cancelled.', 'success'); load() }
@@ -52,7 +58,10 @@ export default function RequesterRequestDetails() {
             </div>
             {r.message && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm text-slate-600"><b>Message:</b> {r.message}</div>}
             {isActive && (
-              <div className="mt-4">
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button onClick={fulfill} className="btn btn-success btn-sm">
+                  <Check className="w-4 h-4" /> Mark Fulfilled
+                </button>
                 <button onClick={cancel} className="btn btn-danger btn-sm">
                   <X className="w-4 h-4" /> Cancel Request
                 </button>

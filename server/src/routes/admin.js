@@ -242,8 +242,42 @@ router.patch('/requests/:id/status', auth, authorize('admin'), async (req, res) 
     r.status = status;
     await r.save();
     await RequestStatusHistory.create({
-      requestId: r.requestId, status, note: `Status changed ${old} → ${status} by admin.`, changedBy: req.user.username,
+      requestId: r.requestId,
+      status,
+      note: status === 'FULFILLED' ? `Request fulfilled — marked FULFILLED by admin.` : `Status changed ${old} → ${status} by admin.`,
+      changedBy: req.user.username,
     });
+
+    if (status === 'FULFILLED' || status === 'CANCELLED') {
+      const notifs = [];
+      if (r.requesterId) {
+        notifs.push({
+          requesterId: r.requesterId,
+          recipientRole: 'requester',
+          requestId: r.requestId,
+          bloodRequestId: r._id,
+          title: status === 'FULFILLED' ? `Request ${r.requestId} Fulfilled` : `Request ${r.requestId} Cancelled`,
+          message: `Your ${r.bloodGroup} request for ${r.hospitalName} was marked ${status} by admin.`,
+          notificationType: 'STATUS_UPDATE',
+          urgency: r.urgency,
+        });
+      }
+      const acceptedMatches = await DonorMatch.find({ bloodRequestId: r._id, responseStatus: 'ACCEPTED' }).lean();
+      acceptedMatches.forEach((m) => {
+        notifs.push({
+          donorId: m.donorId,
+          recipientRole: 'donor',
+          requestId: r.requestId,
+          bloodRequestId: r._id,
+          title: status === 'FULFILLED' ? `Request ${r.requestId} Fulfilled` : `Request ${r.requestId} Cancelled`,
+          message: `${r.bloodGroup} blood request for ${r.hospitalName} has been marked ${status} by admin.`,
+          notificationType: 'STATUS_UPDATE',
+          urgency: r.urgency,
+        });
+      });
+      if (notifs.length) await Notification.insertMany(notifs);
+    }
+
     return res.json({ message: `Request status updated to ${status}.`, status });
   } catch (err) { return res.status(500).json({ message: 'Something went wrong.' }); }
 });
