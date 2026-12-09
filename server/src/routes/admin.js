@@ -285,31 +285,38 @@ router.patch('/requests/:id/status', auth, authorize('admin'), async (req, res) 
 // ---------- ANALYTICS ----------
 router.get('/analytics', auth, authorize('admin'), async (req, res) => {
   try {
-    const totalDonors = await Donor.countDocuments({});
-    const availableDonors = await Donor.countDocuments({ isActive: true, availabilityStatus: 'Available' });
+    const [
+      totalDonors,
+      availableDonors,
+      donorAgg,
+      reqBloodAgg,
+      reqLocAgg,
+      statusAgg,
+      accepted,
+      rejected,
+      notified,
+    ] = await Promise.all([
+      Donor.countDocuments({}),
+      Donor.countDocuments({ isActive: true, availabilityStatus: 'Available' }),
+      Donor.aggregate([{ $group: { _id: '$bloodGroup', count: { $sum: 1 } } }]),
+      BloodRequest.aggregate([{ $group: { _id: '$bloodGroup', count: { $sum: 1 } } }]),
+      BloodRequest.aggregate([{ $group: { _id: '$locationName', count: { $sum: 1 } } }]),
+      BloodRequest.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+      DonorMatch.countDocuments({ responseStatus: 'ACCEPTED' }),
+      DonorMatch.countDocuments({ responseStatus: 'REJECTED' }),
+      Notification.countDocuments({}),
+    ]);
 
     const byBloodGroup = {};
     const byLocation = {};
     BLOOD_GROUPS.forEach((g) => (byBloodGroup[g] = { donors: 0, requests: 0 }));
 
-    // Donors by blood group
-    const donorAgg = await Donor.aggregate([{ $group: { _id: '$bloodGroup', count: { $sum: 1 } } }]);
-    donorAgg.forEach((d) => (byBloodGroup[d._id].donors = d.count));
-
-    // Requests by blood group + location
-    const reqBloodAgg = await BloodRequest.aggregate([{ $group: { _id: '$bloodGroup', count: { $sum: 1 } } }]);
+    donorAgg.forEach((d) => { if (byBloodGroup[d._id]) byBloodGroup[d._id].donors = d.count; });
     reqBloodAgg.forEach((d) => { if (byBloodGroup[d._id]) byBloodGroup[d._id].requests = d.count; });
-
-    const reqLocAgg = await BloodRequest.aggregate([{ $group: { _id: '$locationName', count: { $sum: 1 } } }]);
     reqLocAgg.forEach((d) => (byLocation[d._id] = d.count));
 
     const statusCounts = {};
-    const statusAgg = await BloodRequest.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]);
     statusAgg.forEach((d) => (statusCounts[d._id] = d.count));
-
-    const accepted = await DonorMatch.countDocuments({ responseStatus: 'ACCEPTED' });
-    const rejected = await DonorMatch.countDocuments({ responseStatus: 'REJECTED' });
-    const notified = await Notification.countDocuments({});
 
     return res.json({
       totalDonors,

@@ -25,5 +25,6 @@ const donorMatchSchema = new mongoose.Schema(
 );
 
 donorMatchSchema.index({ bloodRequestId: 1, donorId: 1 }, { unique: true });
+donorMatchSchema.index({ donorId: 1, responseStatus: 1, respondedAt: -1 });
 
 module.exports = mongoose.model('DonorMatch', donorMatchSchema);

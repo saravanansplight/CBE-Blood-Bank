@@ -69,7 +69,7 @@ export default function RequesterRequestDetails() {
             )}
           </div>
 
-          <div className="card p-6">
+          <div className="card p-4 sm:p-6">
             <h3 className="font-bold text-slate-800 mb-3 flex items-center gap-2">
               <HeartHandshake className="w-5 h-5 text-emerald-600" /> Donor Responses
             </h3>
@@ -78,11 +78,10 @@ export default function RequesterRequestDetails() {
                 {r.responses.map((res, i) => (
                   <div
                     key={i}
-                    className={`p-4 rounded-xl border transition-all ${
-                      res.responseStatus === 'ACCEPTED'
+                    className={`p-4 rounded-xl border transition-all ${res.responseStatus === 'ACCEPTED'
                         ? 'bg-emerald-50/80 border-emerald-300 shadow-sm'
                         : 'bg-slate-50 border-slate-200'
-                    }`}
+                      }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">

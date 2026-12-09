@@ -18,7 +18,7 @@ const ACTIVE_QUERY = { status: { $in: ACTIVE_STATUSES } };
 // Public & Logged-in: total count of requests + blood group breakdown
 router.get('/active/summary', optionalAuth, async (req, res) => {
   try {
-    const all = await BloodRequest.find({}).lean();
+    const all = await BloodRequest.find({}).select('bloodGroup status -_id').lean();
     const active = all.filter((r) => ACTIVE_STATUSES.includes(r.status));
     const fulfilled = all.filter((r) => r.status === 'FULFILLED');
     const responded = all.filter((r) => r.status === 'DONOR_RESPONDED');
@@ -51,6 +51,7 @@ router.get('/active/summary', optionalAuth, async (req, res) => {
 router.get('/all', optionalAuth, async (req, res) => {
   try {
     const allRequests = await BloodRequest.find({})
+      .select('requestId requesterId bloodGroup unitsRequired hospitalName locationName urgency status requiredDate requiredTime latitude longitude createdAt updatedAt')
       .sort({ updatedAt: -1, createdAt: -1 })
       .lean();
 

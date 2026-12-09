@@ -3,11 +3,17 @@ import { createPortal } from 'react-dom'
 import { Database, X, RefreshCw, Link2 } from 'lucide-react'
 
 export default function MongoStatusBadge() {
-  const [dbState, setDbState] = useState({
-    connected: false,
-    type: 'loading',
-    host: 'Connecting...',
-    database: 'bloodconnect',
+  const [dbState, setDbState] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem('cbc_db_status')
+      if (cached) return JSON.parse(cached)
+    } catch (_) {}
+    return {
+      connected: false,
+      type: 'loading',
+      host: 'Connecting...',
+      database: 'bloodconnect',
+    }
   })
   const [showModal, setShowModal] = useState(false)
 
@@ -17,6 +23,7 @@ export default function MongoStatusBadge() {
       if (res.ok) {
         const data = await res.json()
         setDbState(data)
+        try { sessionStorage.setItem('cbc_db_status', JSON.stringify(data)) } catch (_) {}
       } else {
         setDbState((s) => ({ ...s, connected: false, type: 'error' }))
       }
@@ -27,7 +34,9 @@ export default function MongoStatusBadge() {
 
   useEffect(() => {
     checkStatus()
-    const timer = setInterval(checkStatus, 15000)
+    const timer = setInterval(() => {
+      if (!document.hidden) checkStatus()
+    }, 60000)
     return () => clearInterval(timer)
   }, [])
 

@@ -34,5 +34,7 @@ const bloodRequestSchema = new mongoose.Schema(
 );
 
 bloodRequestSchema.index({ status: 1, bloodGroup: 1, createdAt: -1 });
+bloodRequestSchema.index({ requesterId: 1, createdAt: -1 });
+bloodRequestSchema.index({ updatedAt: -1, createdAt: -1 });
 
 module.exports = mongoose.model('BloodRequest', bloodRequestSchema);

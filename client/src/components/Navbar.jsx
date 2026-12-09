@@ -53,10 +53,10 @@ export default function Navbar() {
       try {
         const { count } = await api('/notifications/unread/count')
         if (active) setBell(count || 0)
-      } catch (_) {}
+      } catch (_) { }
     }
     load()
-    const t = setInterval(load, 15000)
+    const t = setInterval(() => { if (!document.hidden) load() }, 20000)
     return () => { active = false; clearInterval(t) }
   }, [role, location.pathname])
 

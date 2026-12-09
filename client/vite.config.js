@@ -5,6 +5,16 @@ import react from '@vitejs/plugin-react'
 // so the React SPA can call relative "/api/..." URLs with no CORS issues.
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          icons: ['lucide-react'],
+        },
+      },
+    },
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,

@@ -73,14 +73,14 @@ export function StatCard({ label, value, icon, accent = 'red', to }) {
 
   if (to) {
     return (
-      <Link to={to} className="card stat-card p-4 sm:p-5 group cursor-pointer border border-slate-100 hover:border-red-200">
+      <Link to={to} className="card stat-card h-full p-4 sm:p-5 group cursor-pointer border border-slate-100 hover:border-red-200">
         {inner}
       </Link>
     )
   }
 
   return (
-    <div className="card stat-card p-4 sm:p-5 border border-slate-100">
+    <div className="card stat-card h-full p-4 sm:p-5 border border-slate-100">
       {inner}
     </div>
   )
@@ -126,8 +126,8 @@ export function RequestCard({ r, basePath }) {
   const respBadge = r.myResponse === 'ACCEPTED'
     ? <span className="badge badge-accepted"><Check className="w-3 h-3" /> You Accepted</span>
     : r.myResponse === 'REJECTED'
-    ? <span className="badge badge-rejected"><X className="w-3 h-3" /> You Declined</span>
-    : null
+      ? <span className="badge badge-rejected"><X className="w-3 h-3" /> You Declined</span>
+      : null
   return (
     <div className={`card card-hover p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 ${r.isMatching ? 'border-l-4 border-l-green-500' : ''}`}>
       <div className="flex items-start sm:items-center gap-3 sm:gap-4 min-w-0">
@@ -166,7 +166,7 @@ export function RequestCard({ r, basePath }) {
 
 // Blood-group demand summary grid
 export function BloodGroupSummary({ byGroup, total }) {
-  const order = ['A+','A-','B+','B-','AB+','AB-','O+','O-']
+  const order = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
   return (
     <div className="card p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">

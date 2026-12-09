@@ -35,5 +35,6 @@ const donorSchema = new mongoose.Schema(
 
 // Text index to support basic search
 donorSchema.index({ fullName: 'text', bloodGroup: 1, locationName: 1 });
+donorSchema.index({ isActive: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Donor', donorSchema);

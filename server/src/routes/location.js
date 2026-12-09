@@ -9,7 +9,8 @@ const { auth, authorize } = require('../middleware/auth');
 // List all active supported locations
 router.get('/', async (req, res) => {
   try {
-    const locations = await Location.find({ isActive: true }).sort({ locationName: 1 });
+    const locations = await Location.find({ isActive: true }).sort({ locationName: 1 }).lean();
+    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
     return res.json(locations);
   } catch (err) {
     return res.status(500).json({ message: 'Something went wrong.' });

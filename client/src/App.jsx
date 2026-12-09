@@ -1,33 +1,42 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import ProtectedRoute from './components/ProtectedRoute'
 import Layout from './components/Layout'
 import { useAuth } from './context/AuthContext'
 
 import Home from './pages/Home'
-import Login from './pages/Login'
-import DonorRegister from './pages/DonorRegister'
-import RequesterRegister from './pages/RequesterRegister'
 
-import DonorDashboard from './pages/donor/Dashboard'
-import ActiveRequests from './pages/donor/ActiveRequests'
-import MatchingRequests from './pages/donor/MatchingRequests'
-import DonorNotifications from './pages/donor/Notifications'
-import DonorProfile from './pages/donor/Profile'
-import DonorRequestDetails from './pages/donor/RequestDetails'
+const Login = lazy(() => import('./pages/Login'))
+const DonorRegister = lazy(() => import('./pages/DonorRegister'))
+const RequesterRegister = lazy(() => import('./pages/RequesterRegister'))
 
-import RequesterDashboard from './pages/requester/Dashboard'
-import CreateRequest from './pages/requester/CreateRequest'
-import MyRequests from './pages/requester/MyRequests'
-import RequesterRequestDetails from './pages/requester/RequestDetails'
-import RequesterNotifications from './pages/requester/Notifications'
-import RequesterProfile from './pages/requester/Profile'
+const DonorDashboard = lazy(() => import('./pages/donor/Dashboard'))
+const ActiveRequests = lazy(() => import('./pages/donor/ActiveRequests'))
+const MatchingRequests = lazy(() => import('./pages/donor/MatchingRequests'))
+const DonorNotifications = lazy(() => import('./pages/donor/Notifications'))
+const DonorProfile = lazy(() => import('./pages/donor/Profile'))
+const DonorRequestDetails = lazy(() => import('./pages/donor/RequestDetails'))
 
-import AdminDashboard from './pages/admin/Dashboard'
-import AdminDonors from './pages/admin/Donors'
-import AdminRequests from './pages/admin/Requests'
-import AdminLocations from './pages/admin/Locations'
-import AdminAnalytics from './pages/admin/Analytics'
+const RequesterDashboard = lazy(() => import('./pages/requester/Dashboard'))
+const CreateRequest = lazy(() => import('./pages/requester/CreateRequest'))
+const MyRequests = lazy(() => import('./pages/requester/MyRequests'))
+const RequesterRequestDetails = lazy(() => import('./pages/requester/RequestDetails'))
+const RequesterNotifications = lazy(() => import('./pages/requester/Notifications'))
+const RequesterProfile = lazy(() => import('./pages/requester/Profile'))
+
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+const AdminDonors = lazy(() => import('./pages/admin/Donors'))
+const AdminRequests = lazy(() => import('./pages/admin/Requests'))
+const AdminLocations = lazy(() => import('./pages/admin/Locations'))
+const AdminAnalytics = lazy(() => import('./pages/admin/Analytics'))
+
+function RouteLoader() {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="spinner" />
+    </div>
+  )
+}
 
 const AUTH_ENTRY_ROUTES = new Set(['/login', '/donor-register', '/requester-register'])
 
@@ -62,52 +71,54 @@ export default function App() {
   return (
     <>
       <HomeBackBridge />
-      <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/donor-register" element={<DonorRegister />} />
-      <Route path="/requester-register" element={<RequesterRegister />} />
+      <Suspense fallback={<RouteLoader />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/donor-register" element={<DonorRegister />} />
+          <Route path="/requester-register" element={<RequesterRegister />} />
 
-      {/* DONOR */}
-      <Route path="/donor" element={<ProtectedRoute role="donor" />}>
-        <Route element={<Layout />}>
-          <Route index element={<Navigate to="/donor/dashboard" replace />} />
-          <Route path="dashboard" element={<DonorDashboard />} />
-          <Route path="active-requests" element={<ActiveRequests />} />
-          <Route path="matching-requests" element={<MatchingRequests />} />
-          <Route path="notifications" element={<DonorNotifications />} />
-          <Route path="profile" element={<DonorProfile />} />
-          <Route path="request/:id" element={<DonorRequestDetails />} />
-        </Route>
-      </Route>
+          {/* DONOR */}
+          <Route path="/donor" element={<ProtectedRoute role="donor" />}>
+            <Route element={<Layout />}>
+              <Route index element={<Navigate to="/donor/dashboard" replace />} />
+              <Route path="dashboard" element={<DonorDashboard />} />
+              <Route path="active-requests" element={<ActiveRequests />} />
+              <Route path="matching-requests" element={<MatchingRequests />} />
+              <Route path="notifications" element={<DonorNotifications />} />
+              <Route path="profile" element={<DonorProfile />} />
+              <Route path="request/:id" element={<DonorRequestDetails />} />
+            </Route>
+          </Route>
 
-      {/* REQUESTER */}
-      <Route path="/requester" element={<ProtectedRoute role="requester" />}>
-        <Route element={<Layout />}>
-          <Route index element={<Navigate to="/requester/dashboard" replace />} />
-          <Route path="dashboard" element={<RequesterDashboard />} />
-          <Route path="create-request" element={<CreateRequest />} />
-          <Route path="my-requests" element={<MyRequests />} />
-          <Route path="notifications" element={<RequesterNotifications />} />
-          <Route path="profile" element={<RequesterProfile />} />
-          <Route path="request/:id" element={<RequesterRequestDetails />} />
-        </Route>
-      </Route>
+          {/* REQUESTER */}
+          <Route path="/requester" element={<ProtectedRoute role="requester" />}>
+            <Route element={<Layout />}>
+              <Route index element={<Navigate to="/requester/dashboard" replace />} />
+              <Route path="dashboard" element={<RequesterDashboard />} />
+              <Route path="create-request" element={<CreateRequest />} />
+              <Route path="my-requests" element={<MyRequests />} />
+              <Route path="notifications" element={<RequesterNotifications />} />
+              <Route path="profile" element={<RequesterProfile />} />
+              <Route path="request/:id" element={<RequesterRequestDetails />} />
+            </Route>
+          </Route>
 
-      {/* ADMIN */}
-      <Route path="/admin" element={<ProtectedRoute role="admin" />}>
-        <Route element={<Layout />}>
-          <Route index element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="donors" element={<AdminDonors />} />
-          <Route path="requests" element={<AdminRequests />} />
-          <Route path="locations" element={<AdminLocations />} />
-          <Route path="analytics" element={<AdminAnalytics />} />
-        </Route>
-      </Route>
+          {/* ADMIN */}
+          <Route path="/admin" element={<ProtectedRoute role="admin" />}>
+            <Route element={<Layout />}>
+              <Route index element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="donors" element={<AdminDonors />} />
+              <Route path="requests" element={<AdminRequests />} />
+              <Route path="locations" element={<AdminLocations />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+            </Route>
+          </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Suspense>
     </>
   )
 }

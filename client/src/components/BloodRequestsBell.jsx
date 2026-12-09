@@ -20,6 +20,24 @@ export default function BloodRequestsBell() {
   })
   const [loading, setLoading] = useState(false)
 
+  const loadSummary = async () => {
+    try {
+      const token = localStorage.getItem('cbc_token')
+      const headers = token ? { Authorization: `Bearer ${token}` } : {}
+      const sumRes = await fetch('/api/blood-requests/active/summary', { headers }).then((r) => (r.ok ? r.json() : null))
+      if (sumRes) {
+        setData((prev) => ({
+          ...prev,
+          totalActive: sumRes.totalActive || 0,
+          totalRequests: sumRes.totalRequests || 0,
+          fulfilledCount: sumRes.fulfilledCount ?? prev.fulfilledCount,
+          byBloodGroup: sumRes.byBloodGroup || prev.byBloodGroup,
+          allByGroup: sumRes.allByGroup || prev.allByGroup,
+        }))
+      }
+    } catch (_) { }
+  }
+
   const loadData = async () => {
     try {
       setLoading(true)
@@ -55,10 +73,14 @@ export default function BloodRequestsBell() {
   }
 
   useEffect(() => {
-    loadData()
-    const timer = setInterval(loadData, 20000)
+    loadSummary()
+    const timer = setInterval(() => {
+      if (document.hidden) return
+      if (open) loadData()
+      else loadSummary()
+    }, 30000)
     return () => clearInterval(timer)
-  }, [])
+  }, [open])
 
   const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
   const isPendingStatus = (s) => ['CREATED', 'MATCHING', 'DONORS_NOTIFIED', 'DONOR_RESPONDED'].includes(s)
@@ -180,8 +202,8 @@ export default function BloodRequestsBell() {
                   <div
                     key={bg}
                     className={`rounded-xl sm:rounded-2xl p-2 sm:p-2.5 text-center border transition-all ${isHot
-                        ? 'bg-white border-red-300 shadow-sm'
-                        : 'bg-slate-100/70 border-slate-200/80 opacity-60'
+                      ? 'bg-white border-red-300 shadow-sm'
+                      : 'bg-slate-100/70 border-slate-200/80 opacity-60'
                       }`}
                   >
                     <div className="flex justify-center mb-1.5">
@@ -205,8 +227,8 @@ export default function BloodRequestsBell() {
                 <button
                   onClick={() => setActiveTab('all')}
                   className={`px-3.5 py-2 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'all'
-                      ? 'bg-red-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
                   All ({data.totalRequests})
@@ -214,8 +236,8 @@ export default function BloodRequestsBell() {
                 <button
                   onClick={() => setActiveTab('pending')}
                   className={`px-3.5 py-2 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'pending'
-                      ? 'bg-red-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-red-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
                   Pending ({data.totalActive})
@@ -223,8 +245,8 @@ export default function BloodRequestsBell() {
                 <button
                   onClick={() => setActiveTab('fulfilled')}
                   className={`px-3.5 py-2 min-h-[36px] rounded-xl text-xs font-bold transition-all cursor-pointer ${activeTab === 'fulfilled'
-                      ? 'bg-emerald-600 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                 >
                   Fulfilled ({data.fulfilledCount})
@@ -249,8 +271,8 @@ export default function BloodRequestsBell() {
                     <div
                       key={r._id}
                       className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ${fulfilled
-                          ? 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70'
-                          : 'border-slate-100 hover:border-red-200 bg-slate-50/60 hover:bg-white'
+                        ? 'border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50/70'
+                        : 'border-slate-100 hover:border-red-200 bg-slate-50/60 hover:bg-white'
                         }`}
                     >
                       <div className="flex items-start sm:items-center gap-3 min-w-0">

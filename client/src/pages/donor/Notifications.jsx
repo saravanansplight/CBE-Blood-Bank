@@ -22,7 +22,7 @@ export default function DonorNotifications() {
   useEffect(() => { load() }, [])
 
   const open = async (notif) => {
-    try { await api(`/notifications/${notif._id}/read`, { method: 'PATCH' }) } catch (_) {}
+    try { await api(`/notifications/${notif._id}/read`, { method: 'PATCH' }) } catch (_) { }
     navigate(notif.notificationType === 'STATUS_UPDATE' ? '/donor/matching-requests?filter=accepted' : '/donor/matching-requests')
   }
 

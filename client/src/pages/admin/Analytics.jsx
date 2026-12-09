@@ -31,7 +31,7 @@ export default function AdminAnalytics() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h3 className="font-bold text-slate-800 mb-4">Requests vs Donors by Blood Group</h3>
           <div className="space-y-3">
             {Object.entries(a.byBloodGroup).map(([g, vals]) => (
@@ -47,7 +47,7 @@ export default function AdminAnalytics() {
           <div className="flex gap-4 text-xs text-slate-500 mt-4"><span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-green-500" />Donors</span><span className="flex items-center gap-1"><span className="w-3 h-3 rounded bg-red-500" />Requests</span></div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-4 sm:p-6">
           <h3 className="font-bold text-slate-800 mb-4">Requests by Location</h3>
           <div className="space-y-2">
             {locEntries.length ? locEntries.map(([loc, n]) => (

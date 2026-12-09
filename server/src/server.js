@@ -113,14 +113,18 @@ if (process.env.VERCEL) {
 if (!process.env.VERCEL) {
   const clientBuild = path.join(__dirname, '../../client/dist');
   if (fs.existsSync(clientBuild)) {
-    app.use(express.static(clientBuild));
+    app.use('/assets', express.static(path.join(clientBuild, 'assets'), { maxAge: '1y', immutable: true }));
+    app.use(express.static(clientBuild, { maxAge: '5m' }));
   }
 
   // ----- SPA fallback: unknown non-API routes -> React index (if built) -----
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/') || req.path === '/api') return next();
     const clientIndex = path.join(clientBuild, 'index.html');
-    if (fs.existsSync(clientIndex)) return res.sendFile(clientIndex);
+    if (fs.existsSync(clientIndex)) {
+      res.set('Cache-Control', 'no-cache');
+      return res.sendFile(clientIndex);
+    }
     res.status(404).json({ message: 'Not found. Frontend not built — run the React dev server (client/).' });
   });
 }
