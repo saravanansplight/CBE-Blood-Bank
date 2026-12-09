@@ -136,51 +136,6 @@ export default function BloodRequestsBell() {
         </div>
 
         <div className="p-3.5 sm:p-6 overflow-y-auto space-y-5 sm:space-y-6 flex-1">
-          {data.recentUpdates.length > 0 && (
-            <div className="bg-slate-50/90 p-3 sm:p-4 rounded-2xl border border-slate-200">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                <h4 className="text-[11px] sm:text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                  <Bell className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                  <span>Latest Status Notifications</span>
-                </h4>
-                <span className="text-[11px] text-slate-500 font-semibold">Fulfilled &amp; Pending Updates</span>
-              </div>
-              <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
-                {data.recentUpdates.slice(0, 5).map((u) => {
-                  const fulfilled = u.currentStatus === 'FULFILLED' || u.status === 'FULFILLED'
-                  const stillPending = isPendingStatus(u.currentStatus)
-                  return (
-                    <div
-                      key={u._id}
-                      className={`p-2.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${fulfilled ? 'bg-emerald-50/80 border-emerald-200' : 'bg-white border-slate-200'
-                        }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap font-semibold text-slate-800">
-                          {fulfilled ? (
-                            <span className="badge badge-accepted text-[10px]">
-                              <CheckCircle2 className="w-3 h-3" /> Fulfilled
-                            </span>
-                          ) : stillPending ? (
-                            <span className="badge bg-amber-100 text-amber-800 text-[10px]">
-                              <Clock className="w-3 h-3" /> Still Pending
-                            </span>
-                          ) : (
-                            <StatusBadge s={u.currentStatus} />
-                          )}
-                          {u.bloodGroup && <span className="font-bold text-red-600">{u.bloodGroup}</span>}
-                          <span className="truncate">{u.hospitalName || u.requestId}</span>
-                        </div>
-                        <div className="text-slate-600 mt-0.5 break-words">{u.note}</div>
-                      </div>
-                      <span className="text-[11px] text-slate-400 shrink-0">{u.when}</span>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-          )}
-
           <div className="bg-slate-50/90 p-3 sm:p-5 rounded-2xl border border-slate-200">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h4 className="text-[11px] sm:text-xs font-black text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -284,12 +239,16 @@ export default function BloodRequestsBell() {
                               <span className="badge badge-accepted">
                                 <CheckCircle2 className="w-3 h-3" /> Fulfilled
                               </span>
-                            ) : stillPending ? (
-                              <span className="badge bg-amber-100 text-amber-800">
-                                <Clock className="w-3 h-3" /> Still Pending
-                              </span>
-                            ) : null}
-                            <StatusBadge s={r.status} />
+                            ) : (
+                              <>
+                                {stillPending && (
+                                  <span className="badge bg-amber-100 text-amber-800">
+                                    <Clock className="w-3 h-3" /> Still Pending
+                                  </span>
+                                )}
+                                <StatusBadge s={r.status} />
+                              </>
+                            )}
                           </div>
                           <div className="text-xs text-slate-500 flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
                             <span className="inline-flex items-center gap-1"><MapPin className="w-3 h-3 text-slate-400 shrink-0" /> {r.locationName}</span>
