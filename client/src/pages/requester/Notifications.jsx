@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Bell, Check, HeartHandshake, Clock } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { PageHeader, Loader, EmptyState, UrgencyDot } from '../../components/ui'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function RequesterNotifications() {
   const { showToast } = useToast()
@@ -11,15 +12,16 @@ export default function RequesterNotifications() {
   const [items, setItems] = useState(null)
   const [error, setError] = useState('')
 
-  const load = () =>
+  const load = useCallback(() =>
     api('/notifications')
       .then((res) => {
         const list = Array.isArray(res) ? res : (res?.notifications || [])
         setItems(list)
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(e.message)), [])
 
-  useEffect(() => { load() }, [])
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   const open = async (notif) => {
     try { await api(`/notifications/${notif._id}/read`, { method: 'PATCH' }) } catch (_) {}

@@ -1,16 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Target, Bell, CheckCircle2, MapPin, Zap, User, Check, Phone, ArrowRight, HeartHandshake } from 'lucide-react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { StatCard, BloodChip, AvailabilityBadge, BloodDropIcon, UrgencyBadge, StatusBadge } from '../../components/ui'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function DonorDashboard() {
   const { updateName } = useAuth()
   const [dash, setDash] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api('/donors/dashboard')
       .then((d) => {
         setDash(d)
@@ -18,6 +19,9 @@ export default function DonorDashboard() {
       })
       .catch((e) => setError(e.message))
   }, [updateName])
+
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   if (error) return <div className="card p-8 text-center text-red-600">{error}</div>
   if (!dash) return <div className="flex justify-center py-20"><div className="spinner" /></div>

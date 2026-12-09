@@ -343,34 +343,33 @@ router.post('/:id/accept', auth, authorize('donor'), async (req, res) => {
     match.donorName = donor.fullName;
     await match.save();
 
-    // Update request status to DONOR_RESPONDED + history
+    // Update request status to DONOR_RESPONDED + always log history for requester & admin visibility
     if (!['DONOR_RESPONDED', 'FULFILLED'].includes(bloodRequest.status)) {
       bloodRequest.status = 'DONOR_RESPONDED';
       await bloodRequest.save();
-      await RequestStatusHistory.create({
+    }
+
+    await Promise.all([
+      RequestStatusHistory.create({
         requestId: bloodRequest.requestId,
         status: 'DONOR_RESPONDED',
         note: `Donor ${donor.fullName} accepted this request.`,
         changedBy: donor.username,
-      });
-    }
-
-    // Remove personal notifications for this request for this donor
-    await Notification.deleteMany({ donorId: donor._id, requestId: bloodRequest.requestId });
-
-    // Send immediate personal notification to the Requester
-    if (bloodRequest.requesterId) {
-      await Notification.create({
-        requesterId: bloodRequest.requesterId,
-        recipientRole: 'requester',
-        requestId: bloodRequest.requestId,
-        bloodRequestId: bloodRequest._id,
-        title: `🩸 Donor ${donor.fullName} Accepted!`,
-        message: `${donor.fullName} (${donor.bloodGroup}) has accepted your blood request for ${bloodRequest.hospitalName}. Contact: ${donor.mobile}`,
-        notificationType: 'DONOR_ACCEPTED',
-        urgency: bloodRequest.urgency,
-      });
-    }
+      }),
+      Notification.deleteMany({ donorId: donor._id, requestId: bloodRequest.requestId }),
+      bloodRequest.requesterId
+        ? Notification.create({
+            requesterId: bloodRequest.requesterId,
+            recipientRole: 'requester',
+            requestId: bloodRequest.requestId,
+            bloodRequestId: bloodRequest._id,
+            title: `Donor ${donor.fullName} Accepted!`,
+            message: `${donor.fullName} (${donor.bloodGroup}) has accepted your blood request for ${bloodRequest.hospitalName}. Contact: ${donor.mobile}`,
+            notificationType: 'DONOR_ACCEPTED',
+            urgency: bloodRequest.urgency,
+          })
+        : Promise.resolve(),
+    ]);
 
     return res.json({ message: 'You have accepted this request. The requester will be notified.', match });
   } catch (err) {
@@ -390,14 +389,39 @@ router.post('/:id/reject', auth, authorize('donor'), async (req, res) => {
       return res.status(403).json({ message: 'This request does not match your blood group.' });
     }
 
-    await DonorMatch.findOneAndUpdate(
-      { bloodRequestId: bloodRequest._id, donorId: donor._id },
-      { responseStatus: 'REJECTED', respondedAt: new Date() },
-      { upsert: true, new: true, setDefaultsOnInsert: true }
-    );
-
-    // Donor should no longer receive duplicate notifications for this request
-    await Notification.deleteMany({ donorId: donor._id, requestId: bloodRequest.requestId });
+    await Promise.all([
+      DonorMatch.findOneAndUpdate(
+        { bloodRequestId: bloodRequest._id, donorId: donor._id },
+        {
+          responseStatus: 'REJECTED',
+          respondedAt: new Date(),
+          requestId: bloodRequest.requestId,
+          bloodGroup: donor.bloodGroup,
+          donorName: donor.fullName,
+        },
+        { upsert: true, new: true, setDefaultsOnInsert: true }
+      ),
+      // Donor should no longer receive duplicate notifications for this request
+      Notification.deleteMany({ donorId: donor._id, requestId: bloodRequest.requestId }),
+      RequestStatusHistory.create({
+        requestId: bloodRequest.requestId,
+        status: bloodRequest.status,
+        note: `Donor ${donor.fullName} declined this request.`,
+        changedBy: donor.username,
+      }),
+      bloodRequest.requesterId
+        ? Notification.create({
+            requesterId: bloodRequest.requesterId,
+            recipientRole: 'requester',
+            requestId: bloodRequest.requestId,
+            bloodRequestId: bloodRequest._id,
+            title: `Donor ${donor.fullName} Unavailable`,
+            message: `${donor.fullName} (${donor.bloodGroup}) could not take your request for ${bloodRequest.hospitalName}. Other matching donors remain notified.`,
+            notificationType: 'DONOR_REJECTED',
+            urgency: bloodRequest.urgency,
+          })
+        : Promise.resolve(),
+    ]);
 
     return res.json({ message: 'You have declined this request. You will not be notified about it again.' });
   } catch (err) {

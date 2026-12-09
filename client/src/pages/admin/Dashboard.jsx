@@ -1,14 +1,20 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { Shield, Users, UserCheck, ClipboardList, HeartHandshake, TrendingUp } from 'lucide-react'
 import api from '../../api/client'
 import { StatCard, Loader, BloodDropIcon, UrgencyDot } from '../../components/ui'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => { api('/admin/dashboard').then((d) => setStats(d.stats)).catch((e) => setError(e.message)) }, [])
+  const load = useCallback(() => {
+    api('/admin/dashboard').then((d) => setStats(d.stats)).catch((e) => setError(e.message))
+  }, [])
+
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   if (error) return <div className="card p-8 text-center text-red-600">{error}</div>
   if (!stats) return <Loader />

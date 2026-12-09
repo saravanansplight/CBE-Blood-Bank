@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { MapPin, X, Ruler, Phone } from 'lucide-react'
 import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { PageHeader, Loader, EmptyState, BloodChip, UrgencyBadge, StatusBadge, BloodDropIcon } from '../../components/ui'
 import { formatDate, ACTIVE_STATUSES } from '../../utils/helpers'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function AdminRequests() {
   const { showToast } = useToast()
@@ -18,8 +19,9 @@ export default function AdminRequests() {
   const [detail, setDetail] = useState(null)
   const [error, setError] = useState('')
 
-  const load = () => api('/admin/requests').then(setData).catch((e) => setError(e.message))
-  useEffect(() => { load() }, [])
+  const load = useCallback(() => api('/admin/requests').then(setData).catch((e) => setError(e.message)), [])
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   const view = async (id) => { try { setDetail(await api(`/admin/requests/${id}`)) } catch (e) { showToast(e.message, 'error') } }
   const updateStatus = async (id) => {

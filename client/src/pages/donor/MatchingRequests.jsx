@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Target, CheckCircle2 } from 'lucide-react'
 import api from '../../api/client'
 import { PageHeader, Loader, EmptyState, RequestCard, BloodChip } from '../../components/ui'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function MatchingRequests() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -11,9 +12,12 @@ export default function MatchingRequests() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api('/donors/matching').then(setData).catch((e) => setError(e.message))
   }, [])
+
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   if (error) return <div className="card p-8 text-center text-red-600">{error}</div>
   if (!data) return <Loader />

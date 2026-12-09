@@ -379,8 +379,11 @@ router.put('/profile', auth, authorize('requester'), async (req, res) => {
     requester.mobile = mobile.trim();
     await requester.save();
 
-    // Sync to User record
-    await User.updateOne({ _id: req.user._id }, { email: emailLower });
+    // Sync email to User record and display name across BloodRequests
+    await Promise.all([
+      User.updateOne({ _id: req.user._id }, { email: emailLower }),
+      BloodRequest.updateMany({ requesterId: requester._id }, { requesterName: requester.fullName }),
+    ]);
 
     return res.json({
       message: 'Profile updated successfully!',

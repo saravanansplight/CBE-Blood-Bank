@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import {
   MapPin, Calendar, Clock, Users, X, HeartHandshake,
@@ -8,6 +8,7 @@ import api from '../../api/client'
 import { useToast } from '../../context/ToastContext'
 import { Loader, BloodChip, UrgencyBadge, StatusBadge, BloodDropIcon } from '../../components/ui'
 import { formatDate, ACTIVE_STATUSES } from '../../utils/helpers'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function RequesterRequestDetails() {
   const { id } = useParams()
@@ -15,8 +16,9 @@ export default function RequesterRequestDetails() {
   const [r, setR] = useState(null)
   const [error, setError] = useState('')
 
-  const load = () => api(`/requesters/requests/${id}`).then(setR).catch((e) => setError(e.message))
-  useEffect(() => { load() }, [id])
+  const load = useCallback(() => api(`/requesters/requests/${id}`).then(setR).catch((e) => setError(e.message)), [id])
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 15000)
 
   const fulfill = async () => {
     if (!confirm('Mark this blood request as fulfilled? Donors and home status notifications will update.')) return

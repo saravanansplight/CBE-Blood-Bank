@@ -73,13 +73,18 @@ export default function BloodRequestsBell() {
   }
 
   useEffect(() => {
-    loadSummary()
-    const timer = setInterval(() => {
+    const sync = () => {
       if (document.hidden) return
       if (open) loadData()
       else loadSummary()
-    }, 30000)
-    return () => clearInterval(timer)
+    }
+    loadSummary()
+    const timer = setInterval(sync, 20000)
+    window.addEventListener('focus', sync)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', sync)
+    }
   }, [open])
 
   const bloodGroups = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']

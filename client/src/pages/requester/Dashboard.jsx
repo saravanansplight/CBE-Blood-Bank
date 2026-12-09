@@ -1,18 +1,22 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { ClipboardList, Megaphone, HeartHandshake, Plus, MapPin, Zap, User, Lightbulb } from 'lucide-react'
 import api from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { StatCard, Loader, BloodChip, UrgencyBadge, StatusBadge } from '../../components/ui'
+import useAutoRefresh from '../../utils/useAutoRefresh'
 
 export default function RequesterDashboard() {
   const { updateName } = useAuth()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
 
-  useEffect(() => {
+  const load = useCallback(() => {
     api('/requesters/dashboard').then((d) => { setData(d); updateName(d.requester.fullName) }).catch((e) => setError(e.message))
   }, [updateName])
+
+  useEffect(() => { load() }, [load])
+  useAutoRefresh(load, 20000)
 
   if (error) return <div className="card p-8 text-center text-red-600">{error}</div>
   if (!data) return <Loader />
